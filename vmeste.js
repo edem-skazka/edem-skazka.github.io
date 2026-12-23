@@ -4,7 +4,7 @@ const VM9={on:0,ok:0,host:0,id:'',code:[],L:[],P:new Map(),ws:[],n:0,seen:new Se
 try{VM9.id=sessionStorage.edemVid||(sessionStorage.edemVid=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(e){VM9.id=Math.random().toString(16).slice(2,14)}
 const vmWho=()=>AGM==='agn'?'agnesha':AGM==='ag'?(G.act?'agnesha':'eva'):PAIR==='sis'?(G.act?'arina':'paulina'):G.act?'adam':'eva';
 // --- посредник: общая почта, письма в ней зашифрованы кодом ---
-const VMB=window.VMTEST?['test']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const VMB=window.VMTEST?['test']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 function mqOpen(url,topic,cb){const T=new TextEncoder(),q={ok:0,dead:0},len=n=>{const a=[];do{let b=n%128;n=n/128|0;if(n)b|=128;a.push(b)}while(n);return a},str=s=>{const b=T.encode(s);return[b.length>>8,b.length&255,...b]},pk=(h,b)=>new Uint8Array([h,...len(b.length),...b]);
  if(url==='test'){const c=new BroadcastChannel(topic);c.onmessage=e=>cb(new Uint8Array(e.data));q.ok=1;q.send=u=>c.postMessage(u);q.close=()=>c.close();return q}
  let w,tm,ping,buf=new Uint8Array(0),wait=1500;const go=()=>{if(q.dead)return;try{w=new WebSocket(url,'mqtt')}catch(e){return}w.binaryType='arraybuffer';tm=setTimeout(()=>{try{w.close()}catch(e){}},9000);
