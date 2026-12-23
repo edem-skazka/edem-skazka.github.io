@@ -72,7 +72,7 @@ function tvFly(dt,h){const f=TV9.fl||(TV9.fl={x:P.vil[0],z:P.vil[1],y:20,i:-1,w:
 // --- жизнь ---
 {const t0=autoTick;autoTick=function(dt,h){t0(dt,h);if(G.st!=='play'||TUT.on||!P.vil||h.p.x>8000||G.room)return;const s=tvS();
  if((TV9.t=(TV9.t||0)-dt)<0){TV9.t=.4;for(let j=0;j<3;j++){const sl=TV9.sl[j];if(sl&&sl.o&&sl.o.s===3&&(G.t>sl.end&&Math.hypot(sl.o.x-h.p.x,sl.o.z_-h.p.z)>45||G.t>sl.end+240))tvOff(sl)}
-  for(const o of s.tq)if(!TV9.sl.some(q=>q&&q.o===o)){const j=[0,1,2].find(j=>!TV9.sl[j]||!TV9.sl[j].o);if(j===undefined)break;tvUp(j,o);break}
+  for(const o of s.tq)if(!TV9.sl.some(q=>q&&q.o===o)){const j=[0,1,2].find(j=>!TV9.sl[j]||!TV9.sl[j].o);if(j===undefined){const e=TV9.sl.find(q=>q.o.s===3);if(e)tvOff(e);break}tvUp(j,o);break}
   if(!TV9.nx)TV9.nx=G.t+(s.qd||s.tq.length?6:30);if(G.t>TV9.nx&&s.auto!==0&&s.tq.length<3&&!foes.length&&!boss){TV9.nx=G.t+(s.tq.length<1?12:50);const o=tvNew();if(o&&s.tq.length===1&&!G.car)say('',5,'q',`Новое задание! ${o.n} ждёт помощи`);track()}
   // далёкие места сворачиваются и появляются снова, когда вы рядом
   const R_=PHONE?320:520;const c=SCI.loc.find(o=>Math.hypot(o.L.x-h.p.x,o.L.z-h.p.z)>R_);if(c&&SCI.loc.length>5){scDrop(c);c.e.g.traverse(m=>{if(m.isMesh&&m.geometry!==SGE&&m.geometry.attributes.position.count>60)m.geometry.dispose()});(SCI.pend=SCI.pend||[]).push(c.L)}}
