@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Проверка связи</title></head><body style="font:18px sans-serif;padding:20px"><h1>Проверка связи</h1><pre id="o">…</pre><script>
+const $=i=>document.getElementById(i),log=t=>$('o').textContent+='\n'+t;
+(async()=>{const s=await(await fetch('vmeste.js?'+Date.now())).text(),c=s.slice(0,s.indexOf('// --- что сейчас делает мой герой')).replace(/^let VMT.*$/m,'');
+const S0=`let VMT=0,AGM='${location.hash==='#2'?'agn':''}',PAIR='';const G={act:0,t:1,st:'title'},PAL=[],SF={win(){},pop(){}},TUT={},sc={remove(){}},tone=()=>{},burst=()=>{},hero=[{}],vmChip=()=>{},vmNote9=0;`;
+const t0=Date.now(),f=new Function('$','log','t0',S0+c+`;const VME={};window.vmBox=()=>{};window.vmAsk=p=>{VM9.L.push(p.id);vmHi()};return{VM9,vmStart,vmHi,vmSend,vmMem:()=>VM9}`);
+const A=f($,log,t0),h=location.hash!=='#2';await A.vmStart([1,2,3,4,5+(+(location.search.slice(1))||0)%9],h?1:0);let q=0;
+setInterval(()=>{A.VM9.nx<Date.now()&&(A.VM9.nx=Date.now()+1500,A.vmHi());$('o').textContent=`${h?'первый':'второй'}  ${((Date.now()-t0)/1000).toFixed(0)} с\nпосредники: ${A.VM9.ws.map(w=>w.ok?'да':'нет').join(' ')}\nвместе: ${A.VM9.ok?'да':'нет'}, участников ${A.VM9.L.length}\nнапрямую: ${[...A.VM9.P.values()].map(p=>p.up?'да':'нет').join(' ')||'—'}`},500)})();
+</script></body></html>

@@ -3,7 +3,7 @@ const WVL=36,WVV=6.4,WVD=108,WVA=2.5;
 const SRF=[[36,'Пляж Большая Волна'],[231,'Берёзовый пляж']].map(([d,n],i)=>{const a=d*Math.PI/180;let rb=0;for(let r=170;r<345;r++)if(HT(S(a)*r,C(a)*r)>WL-.35){rb=r;break}return{i,n,a,rb,x:S(a)*rb,z:C(a)*rb,sa:S(a),ca:C(a),m:null,g:null,bd:[],np:[]}});
 // у берега: u — сколько прошли от моря к пляжу, s — вдоль берега
 const sfL=(b,x,z)=>[WVD+(x-b.x)*b.sa+(z-b.z)*b.ca,(x-b.x)*b.ca-(z-b.z)*b.sa],sfW=(b,u,s)=>[b.x+(u-WVD)*b.sa+s*b.ca,b.z+(u-WVD)*b.ca-s*b.sa];
-const sfT=b=>G.t+b.i*2.3;
+let VMT=0;const sfT=b=>G.t+VMT+b.i*2.3;
 function sfH(b,u,s,t){if(u<0||u>WVD||Math.abs(s)>48)return 0;const e=sst(0,34,u)*(1-sst(WVD-15,WVD-1,u))*(1-sst(30,47,Math.abs(s))),o=t*WVV+S(s*.05+1)*1.6;let q=((u-o)%WVL+WVL)%WVL;const d=q>WVL*.5?q-WVL:q;return e*WVA*(.86+.14*S(s*.09+t*.3))*Math.exp(-(d<0?d*d/72:d*d/9.5))}
 // где относительно гребня: чуть впереди него (0…6) волна несёт сама
 const sfD=(b,u,s,t)=>{const o=t*WVV+S(s*.05+1)*1.6,q=((u-o)%WVL+WVL)%WVL;return q>WVL*.5?q-WVL:q};
