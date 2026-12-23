@@ -24,7 +24,7 @@ function tvNew(q={}){const s=tvS();if(s.tq.length>2)return null;const T=tvFree(q
  if(o.P.length<(tp==='post'?1:3))return null;if(q.h)o.h=scT(q.h,34);if(q.a&&tp!=='post')o.a=scT(q.a,150);if(q.b)o.b=scT(q.b,110);o.why=scT(q.why,90);s.lq=tp;s.tq.push(o);news(T,`${o.n} ждёт помощи: ${o.h}`,'❗');save();return o}
 // --- самое пустое место рядом с городом ---
 function tvSol(x,z,r){let n=0;for(let i=-r;i<=r;i+=8)for(let j=-r;j<=r;j+=8){const l=SOLG[(Math.floor((x+i)/8)+2000)*10000+Math.floor((z+j)/8)+2000];if(l)n+=l.length}return n}
-function tvGap(T){let b=null,q=1e9;for(let i=0;i<9;i++){const p=scSp(T.x,T.z,T.R+8,T.R+75,11);if(!p)continue;let n=tvSol(p[0],p[1],24)+Math.hypot(p[0]-T.x,p[1]-T.z)*.04;for(const l of scS().locs){const d=Math.hypot(l.x-p[0],l.z-p[1]);if(d<60)n+=60-d}if(n<q){q=n;b=p}}return b}
+function tvGap(T){let b=null,q=1e9;for(let i=0;i<4;i++){const p=scSp(T.x,T.z,T.R+8,T.R+75,11);if(!p)continue;let n=tvSol(p[0],p[1],24)+Math.hypot(p[0]-T.x,p[1]-T.z)*.04;for(const l of scS().locs){const d=Math.hypot(l.x-p[0],l.z-p[1]);if(d<60)n+=60-d}if(n<q){q=n;b=p}}return b}
 function tvAudit(T,force){const s=scS(),N=s.locs.filter(l=>l.t===T.k).length;if(!force&&(s.auto===0||G.t<TV9.au))return 0;const h=hero[0].p,far=Math.hypot(T.x-h.x,T.z-h.z)>150;let r=0;
  if(N<2&&s.locs.length<TVCAP){const p=tvGap(T);if(p)r=scDo({type:'place',at:p,near:T.k,th:scBest(),why:N?'Тут ещё оставалось место для чудес.':'Облетел окрестности и увидел: здесь пусто.'},far?1:0)}
  else{const o=SCI.loc.filter(o=>o.L.t===T.k&&o.L.lv<5)[0];if(o)r=scDo({type:'grow',i:o.L.i,why:'Сюда часто приходят, пусть будет богаче.'},far?1:0)}
