@@ -40,3 +40,5 @@ body.pl #tp #bg::after,body.pl #tp #pa::after{content:"Рюкзак";position:ab
 #pn{padding-top:max(12px,var(--st))!important}#sk{margin-top:var(--st)}
 @media(max-height:460px){#hud #ob{top:calc(var(--st) + 112px)!important}}`;document.head.append(s);
 $('pa').setAttribute('aria-label','Меню');$('pa').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'}
+
+{const s=document.createElement('style');s.textContent='@media(max-aspect-ratio:1/1){#ob{margin-top:44px}}';document.head.append(s)}
