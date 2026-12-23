@@ -18,12 +18,12 @@ const KMI={p2:null,pd:0,
 addEventListener('pointerlockchange',()=>{});document.addEventListener('pointerlockchange',()=>{const on=!!document.pointerLockElement;if(!on&&KM.lk&&!KM.ex&&G.st==='play'&&document.hasFocus())pause();KM.lk=on?1:0;KM.ex=0;document.body.classList.toggle('lk',on)});document.addEventListener('pointerlockerror',()=>{KM.nl+=.5});
 ptr.addEventListener('pointerleave',()=>{KM.ed=0;KMI.lx=undefined});
 addEventListener('wheel',e=>{if(G.st!=='play'||e.target!==ptr)return;KM.z=clamp(KM.z*(1+clamp(e.deltaY,-120,120)*.0011),.6,2.1);kSv()},{passive:true});
-{const b=$('A');let q=null;b.addEventListener('pointerdown',e=>{q=[e.clientX,e.clientY]});b.addEventListener('pointermove',e=>{if(!q||e.pointerType==='mouse')return;const dx=e.clientX-q[0],dy=e.clientY-q[1];q=[e.clientX,e.clientY];if(KM.a>.05||EV.bw>.1)kLook(dx,dy,.0068)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>q=null)}
+{const b=$('A');let q=null;b.addEventListener('pointerdown',e=>{q=[e.clientX,e.clientY]});b.addEventListener('pointermove',e=>{if(!q||e.pointerType==='mouse')return;const dx=e.clientX-q[0],dy=e.clientY-q[1];q=[e.clientX,e.clientY];if(KM.a>.05||EV.bw>.1||EV.th>.12||G.cat)kLook(dx,dy,.0068)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>q=null)}
 {const u0=ui;ui=function(){u0();if(G.st!=='play'){if(document.pointerLockElement){KM.ex=1;document.exitPointerLock()}KM.dy=KM.dp=KM.ed=0;KMI.p2=null}else if(!TCH&&KM.hk)KMI.lock()}}
 // бег всегда относительно камеры
 stickRef=()=>G.yaw;
 // прицеливание из лука
-const kamAim=h=>h===hero[G.act]&&h===EV&&!G.fly&&!G.uw&&h.bw>.2,_kr=new T3.Vector3();
+const kamAim=h=>h===hero[G.act]&&h===EV&&!G.fly&&!G.uw&&(h.bw>.2||h.th>.22),_kr=new T3.Vector3();
 function kamT(h){const d=cam.getWorldDirection(_kr).clone(),o=cam.position,c=boss&&boss.on&&boss.st!=='rise'?[...foes,boss]:foes;let b=null,q=TCH?.17:.075;const t=(p,e,a)=>{const v=p.clone().sub(o),l=v.length();if(l>70||l<1)return;const g=Math.acos(clamp(v.dot(d)/l,-1,1))-.35/l;if(g<q){q=g;b={p:()=>e?tgt(e):p.clone(),e,a}}};for(const e of c)if(!e.dead)t(tgt(e),e);for(const a of AIMS)if(!a.off)t(a.p,null,a);if(b)return b;const p=o.clone();let i=0;for(;i<60;i++){p.addScaledVector(d,.9);if(i>4&&(p.y<GH(p.x,p.z,p.y+.4)||inWall(p)))break}return{p:()=>p.clone()}}
 // куда смотрит камера сама: только за спину бегущего, мягко, и держит в кадре главного злодея
 let KCV=0,KPV=0;{const kC=(dt,h,l)=>{if(G.cat||G.st!=='play')return;G.free=(G.free||0)-dt;if(KM.ed){KM.dy-=KM.ed*dt*1.9*KM.s;kFree()}if(G.free>0||KM.a>.3){KCV*=Math.exp(-dt*9);KPV=0;return}
@@ -45,7 +45,7 @@ function kamDraw(dt,h,ar){const v=Math.hypot(h.v.x,h.v.z),room=HOME.in||G.room,a
  const fv=lerp((ar<1?64:52)+sp*6+(G.tb>0?8:0),ar<1?50:38,KM.a);cam.aspect=ar;cam.fov+=(fv-cam.fov)*E_(5);cam.updateProjectionMatrix();
  // точка слежения: по сторонам быстро, по высоте мягко, чтобы шаги и прыжки не трясли кадр
  const ty=h.p.y+(G.fly?1.5:h===AD&&!G.ride&&!PAIR?.95:h===AD&&G.ride?1.30:1.16),jd=Math.abs(cf.x-h.p.x)+Math.abs(cf.z-h.p.z)>20||Math.abs(cf.y-ty)>16;if(jd)cf.set(h.p.x,ty,h.p.z);const kx=E_(G.fly||h.path||veh?17:15);cf.x+=(h.p.x-cf.x)*kx;cf.z+=(h.p.z-cf.z)*kx;const dyy=ty-cf.y;cf.y+=dyy*E_(G.fly||h.path||veh?14:h.air?(Math.abs(dyy)>1.6?9:3.2):8);
- let py=room?(G.room?.60:.86):G.pit;if(G.st==='talk')py=.10;py=lerp(py,G.pit,KM.a);const cy=C(py),Y=G.yaw,a=KM.a,ox=C(Y)*.60*a,oz=-S(Y)*.60*a;_k1.set(cf.x+ox,cf.y+.06*a,cf.z+oz);let d=lerp(G.dist,1.75,a);const c=V3(_k1.x+S(Y)*cy*d,_k1.y+S(py)*d+.10,_k1.z+C(Y)*cy*d);
+ let py=room?(G.room?.60:.86):G.pit;if(G.st==='talk')py=.10;py=lerp(py,G.pit,KM.a);const cy=C(py),Y=G.yaw,a=KM.a,ox=C(Y)*.60*a,oz=-S(Y)*.60*a;_k1.set(cf.x+ox,cf.y+.06*a,cf.z+oz);if(G.cat)_k1.y+=2.7;let d=lerp(G.dist,1.75,a);const c=V3(_k1.x+S(Y)*cy*d,_k1.y+S(py)*d+.10,_k1.z+C(Y)*cy*d);
  // земля под камерой: приближаемся, а не подпрыгиваем
  if(!room){let r=0;if(!G.fly)for(let i=3;i<=9;i++){const u=i/9,g=HT(lerp(_k1.x,c.x,u),lerp(_k1.z,c.z,u))+.30,y=lerp(_k1.y,c.y,u);if(g>y)r=Math.max(r,(g-y)/u)}KM.rz+=(Math.min(r,5)-KM.rz)*E_(r>KM.rz?9:3);c.y+=KM.rz}
  {const L=_k1.distanceTo(c)||1,H=kHit(_k1,c,L),k=clamp(H/L,.12,1);if(k<KM.ck){KM.ck+=(k-KM.ck)*E_(20);KM.ct=.35}else if((KM.ct-=dt)<0)KM.ck+=(k-KM.ck)*E_(3);if(KM.ck>.995)KM.ck=1;if(KM.ck<1)c.lerpVectors(_k1,c.clone(),KM.ck);if(KM.ck<.45)c.y+=(.45-KM.ck)*1.3}G.ck=KM.ck;
@@ -56,11 +56,11 @@ function kamDraw(dt,h,ar){const v=Math.hypot(h.v.x,h.v.z),room=HOME.in||G.room,a
  const s=rd.getDrawingBufferSize(KM.v2||(KM.v2=new T3.Vector2()));KMU[0]=room||G.st==='title'?0:cam.position.distanceTo(cf)*.93;KMU[1]=1/s.x;KMU[2]=1/s.y;KMU[3]=ar;
  // слишком близко: герой не закрывает обзор
  const cl_=!room&&cam.position.distanceTo(cf)<.85;for(const q of hero)if(q===h&&cl_)q.g.visible=false;
- $('xh').style.opacity=a>.5?1:0;wayDraw(dt,h)}
+ $('xh').style.opacity=a>.5||G.cat&&G.st==='play'?1:0;wayDraw(dt,h)}
 // ---------- светящаяся дорожка к цели ----------
 let WAY=null;function wayDraw(dt,h){KM.way=Math.max(0,KM.way-dt);const g=KM.way>0&&G.st==='play'&&!G.uw&&!G.fly?goal(h):null;if(!g){if(WAY)WAY.visible=false;return}if(!WAY){const s=new T3.Shape();s.moveTo(-.46,-.26);s.lineTo(0,.20);s.lineTo(.46,-.26);s.lineTo(.46,.06);s.lineTo(0,.52);s.lineTo(-.46,.06);const G9=new T3.ShapeGeometry(s);G9.rotateX(-Math.PI/2);G9.rotateY(Math.PI);WAY=new T3.InstancedMesh(G9,new T3.MeshBasicMaterial({color:'#ffd84a',transparent:true,opacity:.9,depthWrite:false,toneMapped:false}),16);WAY.frustumCulled=false;WAY.renderOrder=3;sc.add(WAY);WAY.o=new T3.Object3D()}WAY.visible=true;const dx=g.x-h.p.x,dz=g.z-h.p.z,D=Math.hypot(dx,dz)||1,a=Math.atan2(dx,dz),o=WAY.o,off=G.t*1.6%1.5;for(let i=0;i<16;i++){const d=1.3+i*1.5+off,x=h.p.x+dx/D*d,z=h.p.z+dz/D*d,f=d<D-.6?Math.min(1,(d-1.1)*1.2)*clamp((25-d)/8,0,1)*Math.min(1,KM.way):0;const y=GH(x,z,HT(x,z)+1.2)+.16,n=.6,ny=HT(x+S(a)*n,z+C(a)*n)-HT(x-S(a)*n,z-C(a)*n);o.position.set(x,y,z);o.rotation.set(-Math.atan2(ny,2*n),a,0,'YXZ');o.scale.setScalar(Math.max(.001,f));o.updateMatrix();WAY.setMatrixAt(i,o.matrix)}WAY.instanceMatrix.needsUpdate=true}
 // ---------- удержание удара = сильный приём; медленный шаг при прицеле ----------
-{const s0=spdOf;let q=0;const m0=moveHero;moveHero=function(h,dt,mx,mz,sp,j){if(h===hero[G.act]){if(K.a&&!talkN&&!(h===EV&&G.wp[0]==='bow')&&foes.length&&!G.fly){q+=dt;if(q>.55&&h.xcd<=0){special();q=-1.2}}else q=0;if(h===EV&&h.bw>.2&&!G.fly)sp*=.42}return m0(h,dt,mx,mz,sp,j)}}
+{const s0=spdOf;let q=0;const m0=moveHero;moveHero=function(h,dt,mx,mz,sp,j){if(h===hero[G.act]){if(K.a&&!talkN&&!(h===EV&&G.wp[0]!=='plush')&&foes.length&&!G.fly){q+=dt;if(q>.55&&h.xcd<=0){special();q=-1.2}}else q=0;if(h===EV&&(h.bw>.2||h.th>.22)&&!G.fly)sp*=.42}return m0(h,dt,mx,mz,sp,j)}}
 // удар сам дотягивается до ближнего врага
 {const a0=attack;attack=function(h,ai){if(!ai&&h===hero[G.act]&&melee(h)&&!h.air&&!G.uw&&!G.car&&!(h.cd>0)&&!(h.roll>0)){const l=Math.hypot(K.x,K.y)+(KD.KeyW||KD.KeyA||KD.KeyS||KD.KeyD||0),e=near(h.p,5.2,h.yaw,l>.2?.1:-1);if(e){const o=tgt(e),dx=o.x-h.p.x,dz=o.z-h.p.z,d=Math.hypot(dx,dz);h.yaw=Math.atan2(dx,dz);if(d>1.6+e.r){const g=Math.min(9,(d-1.3-e.r)*5);h.v.x=dx/d*g;h.v.z=dz/d*g}}}return a0(h,ai)}}
 // ---------- экран: только нужное ----------
