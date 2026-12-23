@@ -1,0 +1,5 @@
+Деревья: ez-tree, Daniel Greenheck, MIT. Вода: three.js, MIT.
+Голоса: синтез речи (Supertonic 3, Supertone Inc., OpenRAIL-M); голос рассказчика преобразован по записи с разрешения владельца голоса.
+Материалы, земля и 3D-предметы: Poly Haven и ambientCG, CC0.
+
+Транспорт: модели Open Source Robotics Foundation (gazebo_models, Nathan Koenig), CC BY 3.0, доработаны; Car Concept — Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, по модели Unity Fan (CC0), доработана.

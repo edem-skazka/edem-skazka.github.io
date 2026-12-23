@@ -1,0 +1,21 @@
+// ---------- Выбор пары, героя, оружия и суперспособности ----------
+const PAIRS=[{k:'',v:'pk_e',n:'Ева и Адам',t:'Брат и сестра',i:['p_eva.jpg','p_adam.jpg'],w:[['Ева','p_eva.jpg'],['Адам','p_adam.jpg']]},{k:'sis',v:'pk_d',n:'Паулина и Арина',t:'Сестрёнки',i:['pau.jpg','ari.jpg'],w:[['Паулина','pau.jpg'],['Арина','ari.jpg']]}];
+const PERK=[['fast','👟','Быстрые ноги','Бегаешь быстрее'],['heart','❤️','Крепкое сердце','Два лишних сердечка'],['power','💪','Силач','Удары сильнее'],['magnet','🧲','Магнит','Находки летят к тебе'],['turbo','🚀','Турбо','Молния заряжается быстрее']];
+let PKD=null;function pick(done,close,fix){const o={pair:fix?AGM||PAIR:'',lead:0,fav:null,per:null};let st=fix?1:0;const s0=st,p=document.createElement('div');p.id='pk';document.body.append(p);const T=[['Кто идёт в сказку?','pk_h'],['Кто побежит первым?','pk_l'],['Любимое оружие','pk_w'],['Суперспособность','pk_a'],['Любимое время года','']];
+ const draw_=()=>{const pr=PAIRS.find(q=>q.k===o.pair);p.innerHTML=`<div class="pkh"><button class="pkb" aria-label="Назад"${st>s0||close?'':' style="visibility:hidden"'}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${T[st][0]}</h2><i>${T.map((_,i)=>`<b class="${i<=st?'on':''}"></b>`).slice(s0).join('')}</i></div><div class="pkg"></div>`;const g=p.querySelector('.pkg'),C_=(im,n,t,f,c)=>{const b=document.createElement('button');b.className='pkc '+(c||'');b.innerHTML=`${im}<b>${n}</b>${t?`<span>${t}</span>`:''}`;b.onclick=()=>{if(b.dataset.x)return;snd();f(b)};g.append(b)},im=u=>`<img alt="" src="${u}">`;
+  const go=()=>{if(st<4){st++;draw_();setTimeout(()=>{if(p.isConnected&&T[st][1])voice(T[st][1],'q')},50)}else{p.remove();PKD=o;done(o)}},next=(b,v,f,w)=>{for(const q of g.children)q.dataset.x=1;b.classList.add('on');tone(660,.18,.09,'sine',1200);if(v)voice(v,'cut');f();setTimeout(()=>(w||Promise.resolve()).then(go,()=>{b.classList.remove('on');for(const q of g.children)delete q.dataset.x}),v?1500:500)};
+  if(!st)for(const q of PAIRS)C_(`<div class="two">${q.i.map(im).join('')}</div>`,q.n,q.t,b=>next(b,q.v,()=>o.pair=q.k,loadPair(q.k).then(()=>setPair(q.k))),'wide');
+  else if(st===1)pr.w.forEach((w,i)=>C_(im(w[1]),w[0],(pr.d||['Стреляет и летает','Дерётся и скачет на волке'])[i],b=>next(b,pr.d?'':i?'a_swap':'e_swap',()=>o.lead=i)));
+  else if(st===2)for(const k of WP[o.lead])C_(im(IC[k]),WN[k],'',b=>next(b,'w_'+k,()=>o.fav=k));
+  else if(st===4)[['🌸','Весна','Всё цветёт'],['☀️','Лето','Тепло и зелено'],['🍁','Осень','Золотые листья'],['❄️','Зима','Снег и ёлка']].forEach(([e,n,t],i)=>C_(`<div class="q e">${e}</div>`,n,t,b=>next(b,'',()=>o.se=i)));
+  else for(const[k,e,n,t]of PERK)C_(`<div class="q e">${e}</div>`,n,t,b=>next(b,'pr_'+k,()=>o.per=k));
+  p.querySelector('.pkb').onclick=()=>{snd();if(st>s0){st--;draw_();T[st][1]&&voice(T[st][1],'cut')}else if(close){p.remove();close()}}};draw_();voice(T[st][1],'cut')}
+function applyPick(){const f=G.f;if(f.fav===undefined)return;if(G.act!==f.lead&&G.st==='play'&&!G.fly){VO.bark=performance.now()+800;swap()}const i=WP[f.lead].indexOf(f.fav);if(i>=0){G.wp[f.lead]=f.fav;if(f.lead&&f.fav==='fist'&&G.ride)setRide(0,1);btns()}}
+function setPick(o){if(!o)return;const f=G.f;if((f.per==='heart')!==(o.per==='heart')){G.mx+=o.per==='heart'?2:-2;G.hp=o.per==='heart'?G.mx:Math.min(G.hp,G.mx)}f.lead=o.lead;f.fav=o.fav;f.per=o.per;f.pair=o.pair;if(o.se!==undefined&&o.se!==SE.k)setSeason(o.se,1);hud();save()}
+{const b0=begin;begin=function(ez,s){const o=s?null:PKD,k=s?(s.f||{}).pair||'':o?o.pair:AGM||PAIR;if(k==='sis'&&!SIS.ready){loadPair(k).then(()=>begin(ez,s),()=>{});return}setPair(k);b0(ez,s);if(PAIR){setRide(0,1);WF.g.visible=false;WF.aw=9;dress(0,G.fit[0]);dress(1,G.fit[1])}if(o)setPick(o);if(s)applyPick()}}
+{const t0=tutStart;tutStart=function(end){t0(()=>{applyPick();if(PAIR)setTimeout(()=>say('wolf2',3,'q'),2500);end&&end()})}}
+{const c0=card;card=function(t,x,b){if(t==='Пауза')b=[...b,['Герой и сила',()=>{$('cd').hidden=true;pick(o=>{setPick(o);G.st='play';ui();applyPick()},()=>{G.st='play';ui()})}]];c0(t,x,b)}}
+{const u0=ui;ui=function(){u0();const c=!!(G.car||G.train);if(G.st!=='play')$('Q').hidden=true;$('rc').hidden=!(G.st==='play'&&CAR.race)}}
+btn('Q',()=>wolfOn());$('iQ').innerHTML=SV.wolf;
+// портреты для выбора уже нарисованы заранее; в игре те же лица
+IC['pau.jpg']='pau.jpg';IC['ari.jpg']='ari.jpg';
