@@ -1,7 +1,7 @@
 // ---------- Плавное движение: разгон, прыжки, кувырки, увороты, залезание, турбо ----------
 Object.assign(G,{tb:0,tm:0,sp:0,cat:0});const GR=20;let CHIT=null;
 const _cf=confine;confine=function(p,r){_cf(p,r);CHIT=solPush(p,r)};
-const spdOf=h=>(5.6+3.3*Math.min(1,G.sp||0)+2.0*Math.max(0,(G.sp||0)-1))*(G.tb>0?1.62:1)*(G.f.per==='fast'?1.15:1);
+const spdOf=h=>(4.6+2.1*Math.min(1,G.sp||0)+1.4*Math.max(0,(G.sp||0)-1))*(G.tb>0?1.62:1)*(G.f.per==='fast'?1.15:1);
 // заданный путь: пушка-катапульта для героев, рельсы, пузырь
 function setPath(h,f,T,o={}){h.path={f,T,t:0,...o};h.air=1;h.roll=0;h.mt=null;h.v.set(0,0,0);h.vy=0;h.atk=0;h.held=0}
 function pathTick(h,dt){const q=h.path,o=h.p.clone();q.t=Math.min(q.T,q.t+dt);const k=q.t/q.T;q.f(k,h.p);h.inv=Math.max(h.inv,.2);const d=V3().subVectors(h.p,o),l=Math.hypot(d.x,d.z);if(l>.001)h.yaw=turn(h.yaw,Math.atan2(d.x,d.z),dt*10);h.v.copy(d).divideScalar(dt||1);h.vy=h.v.y;h.v.y=0;if(q.tick)q.tick(k,h);const me=h===hero[G.act];if(me&&q.jump&&K.j>0){K.j=0;h.path=null;h.vy=9;h.air=1;h.fp=.5;SF.jump();return}if(k>=1){h.path=null;h.air=1;h.vy=q.vy??-2;q.end&&q.end(h)}}

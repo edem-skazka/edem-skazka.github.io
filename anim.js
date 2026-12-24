@@ -15,7 +15,7 @@ function anFrame(m,H,h,i){
  else{
   const P={};for(const n of RH9.names)P[n]=[0,0,0];const set=(n,x,y=0,z=0)=>{P[n][0]=x;P[n][1]=y;P[n][2]=z};
   const V=a.v,move=sst(.15,1.3,V),r=sst(2,4.6,V),fast=clamp((V-6)/5,0,1);
-  const f=V<2.4?V/1.25:lerp(1.75,2.5,clamp((V-2.4)/7,0,1));a.ph=(a.ph+dt*f*Math.max(move,.001))%1;
+  const f=V<2.4?V/1.25:lerp(1.92,2.8,clamp((V-2.4)/5,0,1));a.ph=(a.ph+dt*f*Math.max(move,.001))%1;
   const p=a.ph,w=p*6.2832,L=(c,q)=>lerp(gtS(GT_W,p+q,c),gtS(GT_R,p+q,c),r),br=S(G.t*1.8+a.id),sway=S(G.t*.6+a.id);
   let bob=0,lift=0,pitch=0,roll=0;
   if(mode==='g'){
