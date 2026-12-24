@@ -52,5 +52,5 @@ const restore=()=>Promise.race([(async()=>{try{const c=localStorage.getItem(SAVE
 const keep=()=>{if(G.st!=='title'&&!ST.on&&!TUT.on)save()};addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();AC&&AC.suspend&&AC.suspend()}else if(AC)AC.resume()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 // ---------- как приложение ----------
-const APP=self===top&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);if(APP&&'serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(async r=>{for(const q of r)await q.unregister();for(const k of await caches.keys())await caches.delete(k)}).catch(()=>{});
+const APP=self===top&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
 if(APP&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)$('ins').hidden=false;

@@ -1,7 +1,9 @@
 // ---------- люди: объёмные фигуры с живыми лицами, грузятся по мере надобности ----------
+// жители и предметы скачиваются после того, как первый экран уже готов
+window.LDP=new Promise(y=>{const i=setInterval(()=>{try{if(typeof GW!=='undefined'&&!GW.on&&!document.getElementById('ld')||window.NOWARM){clearInterval(i);window.LDR=1;y()}}catch(e){}},60)});
 const PPV=1,PPC={},PPB=(window.PPBASE||'')+'p/';
 const pGun=async b=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-function pLoad(id){const c=PPC[id];if(c)return c.pr;const o=PPC[id]={};o.pr=(async()=>{const r=await fetch(PPB+id+'.json');if(!r.ok)throw new Error('p '+id);const h=await r.json(),D=(await pGun(Uint8Array.from(atob(h.z),c=>c.charCodeAt(0)))).buffer,n=h.n;
+function pLoad(id){const c=PPC[id];if(c)return c.pr;const o=PPC[id]={};o.pr=(async()=>{if(id[0]==='z'&&!window.LDR)await window.LDP;const r=await fetch(PPB+id+'.json');if(!r.ok)throw new Error('p '+id);const h=await r.json(),D=(await pGun(Uint8Array.from(atob(h.z),c=>c.charCodeAt(0)))).buffer,n=h.n;
  let at=0;const tk=(T,k)=>{const x=new T(D.slice(at,at+k*T.BYTES_PER_ELEMENT));at+=k*T.BYTES_PER_ELEMENT;return x},q=tk(Uint16Array,n*3),uv=tk(Uint16Array,n*2),i0=tk(Uint16Array,h.i0),i1=tk(Uint16Array,h.i1),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=h.mn[i%3]+q[i]*h.sc[i%3];
  const mo=h.mo.map(([k,c,s])=>{const ix=tk(Uint16Array,c),d=tk(Int8Array,c*3);if(c*3%2)at++;const M=new Float32Array(n*3);for(let i=0;i<c;i++)for(let j=0;j<3;j++)M[ix[i]*3+j]=d[i*3+j]*s;const a=new T3.BufferAttribute(M,3);a.name=k;return a});
  const N=tk(Int8Array,n*3),J=tk(Uint8Array,n*4),W=tk(Uint8Array,n*4),R=tk(Uint8Array,n),C=tk(Uint8Array,n*3);
