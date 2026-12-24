@@ -28,7 +28,7 @@ async function rhLoad(nm,age){const key=nm+(age>1?age:''),q='';
   m.name=k;if(!/skin|hand|hair|lash|brow|eye|shirt|collar|metal|leather|strap|pouch|sole|red|sash/.test(k)){m.geometry.computeBoundingBox();cloth[k]={mat,o:mat.color.clone(),y:(m.geometry.boundingBox.min.y+m.geometry.boundingBox.max.y)/2}}}
  return{key,nm,age,root,bones,P,cloth,wiz:null,acc:null,held:[]}}
 // модель для персонажа: пока грузится, виден прежний
-function rhGet(nm){const age=G.f.age||1,key=nm+(age>1?age:''),c=RH9.c[key];if(c)return c.m;const o=RH9.c[key]={m:null};rhLoad(nm,age).then(m=>{o.m=m;m.root.visible=false;sc.add(m.root)}).catch(e=>{console.warn('новый герой не загрузился '+key+' '+e+' '+(e&&e.stack))});return null}
+function rhGet(nm){const age=G.f.age||1,key=nm+(age>1?age:''),c=RH9.c[key];if(c)return c.m;const o=RH9.c[key]={m:null};rhLoad(nm,age).then(m=>{o.m=m;m.root.visible=false;sc.add(m.root)}).catch(e=>{console.warn('новый герой не загрузился '+key+' '+e+' '+(e&&e.stack));const F=RH9.fail||(RH9.fail={});F[nm]=(F[nm]||0)+1;if(F[nm]<=3)setTimeout(()=>{delete RH9.c[key]},3000*F[nm])});return null}
 // наряд: цвета и волшебные вещи
 function rhWiz(m){const g=m.root,was=new Set(g.children);for(const n of RH9.names)m.bones[n].rotation.set(0,0,0);const p0=g.position.clone(),q0=g.quaternion.clone(),s0=g.scale.clone();g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);
  try{WIZ(T3,g,m.nm)}catch(e){console.warn('наряд чародея',e)}g.updateMatrixWorld(true);const h=m.P.head[1],add=g.children.filter(c=>!was.has(c)),out=[];
@@ -59,7 +59,7 @@ function rhPose(m,H,h,i){const B=m.bones,adam=H.name==='adam';
  return seated}
 function rhSlot(i){const h=hero[i],H=i&&PAIR&&PXS?PXS.E:i?AD.A:EV.E;return{h,H}}
 function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c){const m=RH9.c[k].m;if(m)m.root.visible=false}return hid}
- for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m)continue;
+ for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m){/* старую фигурку не показываем, пока грузится новая */if(!(RH9.fail&&RH9.fail[H.name]>3))H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});continue}
   if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',res=anFrame(m,H,h,i),seated=res.seated;
   const key=PAIR+i+'_'+G.fit[i]+JSON.stringify((G.f.tint||{})[(i&&PR2?'s':i)+'_'+G.fit[i]]||'');if(m.acc!==H.acc||m.key_!==key){m.acc=H.acc;m.key_=key;rhDress(m,i,H)}
   H.root.updateWorldMatrix(true,true);H.root.matrixWorld.decompose(rhV,rhQ,rhS);const R=m.root,s=rhS.x*RH9.sc;R.quaternion.copy(rhQ);R.scale.setScalar(s);
