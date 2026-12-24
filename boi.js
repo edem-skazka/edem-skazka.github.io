@@ -56,3 +56,7 @@ armSwing=function(m,h,i){m.bx=null;if(!(h.atk>0))return;const w=wOf(m,h,i);if(w=
 {const r1=roll;roll=function(){const h=hero[G.act],was=h.roll>0;r1();if(!was&&h.roll>0&&h.rk!=='f')h.roll=h.rm=h.rm*1.3}
  const t1=rollTick;rollTick=function(h,dt){t1(h,dt);if(h.roll>0&&h.rk!=='f'){h.v.x*=.8;h.v.z*=.8}}}
 window.BOI={MV,SETS}}
+// ---------- большая кнопка «Слезть» для шара, машин, лодок, самолёта и поезда ----------
+{const b=document.createElement('button');b.id='slz';b.textContent='🚪 Слезть';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:6;border:3px solid #fff;border-radius:999px;background:#ff8a2a;color:#fff;font:800 20px Nunito,system-ui,sans-serif;padding:12px 26px;box-shadow:0 4px 14px #0006;display:none';document.body.append(b);
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G.st==='play'&&(G.car||G.train))ride()});
+let on=0;setInterval(()=>{const v=G.st==='play'&&(G.car||G.train)?1:0;if(v!==on){on=v;b.style.display=v?'block':'none'}},200)}
