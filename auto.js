@@ -39,14 +39,16 @@ const FACE=[];function faceMat(h,E,cy,hw){const u={uM:{value:new T3.Vector4(0,cy
 faceMat(EV,EV.E,.9744,.0288);faceMat(AD,AD.A,.3094,.0216);
 function faceTick(dt,t){FACE.forEach((f,i)=>{const sp=VO.cur&&VO.cur.s&&LN[VO.cur.id]&&!!f.sis===!!PAIR&&(i%2?'aA':'eE').includes(LN[VO.cur.id][0]),b=f.h.joy>0||f.h.hurtT>0;const o=sp?.25+.75*Math.abs(S(t*11+S(t*3.7)*2)*S(t*5.3)):f.h.joy>0?.7:0,s=f.h.joy>0?1:foes.length?0:.35+.35*S(t*.31+i*2);f.o+=(o-f.o)*Math.min(1,dt*16);f.s+=(s-f.s)*Math.min(1,dt*4);f.u.uM.value.w=f.o;f.u.uS.value=f.s})}
 // ---------- качество: растёт, пока планшет справляется ----------
-var QC=Math.min(devicePixelRatio||1,LITE?1:TCH?Math.min(1.9,Math.sqrt(2.1e6/Math.max(1,innerWidth*innerHeight))):PHONE?1.5:1.75),QT=0,QB=0;function qual(){}
+const EDSH=()=>{try{return localStorage.edemSharp||'hi'}catch(e){return'hi'}},qcFor=()=>{const d=devicePixelRatio||1;if(!TCH)return Math.min(d,LITE?1:PHONE?1.5:1.75);const k=EDSH(),cap=LITE?1.75:k==='eco'?1.7:k==='max'?3:2.5,px=k==='max'?4.2e6:3.1e6;return Math.min(d,cap,Math.sqrt(px/Math.max(1,innerWidth*innerHeight)))};
+var QC=qcFor(),QT=0,QB=0;function qual(){}
 // ---------- ровная картинка: чёткость меняется редко и чуть-чуть, а частота кадров держится постоянной ----------
-const QM={l:0,cap:0,t:0,n:0,s:0,bad:0,f0:0,w:0,up:0,E:TCH?[1.9,1.65,1.4,1.2]:PHONE?[1.35,1.2,1.05,.95]:[1.75,1.5,1.3,1.1],ap(){const l=QM.l,A=Math.min(QM.E[l]*(LITE?.88:1),1300/Math.min(innerWidth,innerHeight));PO.k=Math.min(1,A/PR);lv=l;LGK.min=[1,1.15,1.45,1.9][l];LGK.sh=l>2?3:2;GRS[1].visible=l<2;for(const s of AD.W.shells)s.visible=l<2;try{localStorage.edemQ3=JSON.stringify([l,QM.cap,Date.now()])}catch(e){}},
- tick(raw){if(GLV||raw<=0||raw>250||GW.wn>0||QM.w>0){QM.w-=raw/1000;QM.t=QM.n=0;return}QM.t+=raw;QM.n++;if(QM.t<3000)return;const f=QM.n*1000/QM.t;QM.t=QM.n=0;const need=QM.cap?26:50;
-  if(QM.f0){const g=f/QM.f0;QM.f0=0;if(!QM.cap&&f<50&&g<1.07){QM.l=Math.max(0,QM.l-1);QM.cap=1;QM.ap();QM.w=2;return}}
+const QM={l:0,cap:0,t:0,n:0,s:0,bad:0,f0:0,w:0,up:0,E:TCH?[1.9,1.65,1.4,1.2]:PHONE?[1.35,1.2,1.05,.95]:[1.75,1.5,1.3,1.1],ap(){const l=QM.l,A=TCH?QC*[1,.9,.8,.7][l]:Math.min(QM.E[l]*(LITE?.88:1),1300/Math.min(innerWidth,innerHeight));PO.k=Math.min(1,A/PR);lv=l;LGK.min=[1,1.15,1.45,1.9][l];LGK.sh=l>2?3:2;GRS[1].visible=l<2;for(const s of AD.W.shells)s.visible=l<2;try{localStorage.edemQ4=JSON.stringify([l,QM.cap,Date.now()])}catch(e){}},
+ tick(raw){if(GLV||raw<=0||raw>250||GW.wn>0||QM.w>0){QM.w-=raw/1000;QM.t=QM.n=0;return}QM.t+=raw;QM.n++;if(QM.t<3000)return;const f=QM.n*1000/QM.t;QM.t=QM.n=0;const need=QM.cap?24:TCH?38:50;
+  if(QM.f0){const g=f/QM.f0;QM.f0=0;if(!QM.cap&&f<need&&g<1.07){QM.l=Math.max(0,QM.l-1);QM.cap=1;QM.ap();QM.w=2;return}}
   if(f<need){if(++QM.bad>=2){QM.bad=0;QM.w=2;if(QM.l<3){QM.f0=f;QM.l++;QM.ap()}else if(!QM.cap){QM.cap=1;QM.ap()}}}else QM.bad=0}};
-if(!GLV){try{const q=JSON.parse(localStorage.edemQ3||'0');if(q&&Date.now()-q[2]<2*864e5){QM.l=clamp(q[0]|0,0,3);QM.cap=q[1]?1:0}}catch(e){}setTimeout(()=>{QM.ap();QM.w=8},0);if(LITE)setInterval(()=>{if(G.st==='play'&&!document.hidden&&(QM.ok=(QM.ok||0)+1)===12)try{localStorage.edemMc=Math.max(0,(+localStorage.edemMc||0)-1)}catch(e){}},60000)}
-PR=Math.min(PR,QC);
+if(!GLV){try{const q=JSON.parse(localStorage.edemQ4||'0');if(q&&Date.now()-q[2]<2*864e5){QM.l=clamp(q[0]|0,0,3);QM.cap=q[1]?1:0}}catch(e){}setTimeout(()=>{QM.ap();QM.w=8},0);if(LITE)setInterval(()=>{if(G.st==='play'&&!document.hidden&&(QM.ok=(QM.ok||0)+1)===12)try{localStorage.edemMc=Math.max(0,(+localStorage.edemMc||0)-1)}catch(e){}},60000)}
+PR=TCH?QC:Math.min(PR,QC);
+function sharpNext(){const k={hi:'max',max:'eco',eco:'hi'}[EDSH()]||'hi';try{localStorage.edemSharp=k}catch(e){}QC=qcFor();PR=QC;QM.l=0;QM.cap=0;QM.bad=0;QM.f0=0;QM.ap();QM.w=6;say('',4,'q',{hi:'Чёткая картинка',max:'Самая чёткая картинка: телефон может греться',eco:'Экономная картинка: плавнее и холоднее'}[k])}
 autoTick=function(dt,h){autoCrawl(h);tips(dt,h);if(WO>0&&(WO-=dt)<=0)uiMode();if((UT_-=dt)<0){UT_=.2;uiMode()}};let UT_=0;
 {const d0=draw;draw=function(dt){faceTick(dt,G.t);d0(dt)}}
 // ---------- сохранение: сразу в двух местах, и всегда при выходе ----------
