@@ -1,0 +1,31 @@
+// ---------- Уют: мебель со скруглёнными краями, ткань, тени под вещами, котик, рыбки, пылинки ----------
+const UY={er:0,tx:null,m:null};
+function uyKey(sx,sy,sz,soft){const D=[Math.abs(sx),Math.abs(sy),Math.abs(sz)],q=D.map(v=>Math.round(v*50)/50||.01),mn=Math.min(...D),big=soft&&mn>=.09,key='rb_'+q.join('_')+(big?'s':'');
+ if(!TGM[key]){const r=Math.min(big?.06:.018,mn*(big?.24:.22)),seg=big?5:3,f=new T3.BoxGeometry(1,1,1,seg,seg,seg).toNonIndexed(),A=f.attributes.position.array,U=f.attributes.uv.array,n=A.length/3,P=new Float32Array(n*3),N=new Float32Array(n*3);
+  const L=q.map(d=>{const h=d/2;return big?[-h,-h+r*.35,-h+r,h-r,h-r*.35,h]:[-h,-h+r,h-r,h]});
+  for(let i=0;i<n;i++){const v=[0,1,2].map(a=>L[a][Math.round((A[i*3+a]+.5)*seg)]),c=v.map((p,a)=>clamp(p,-q[a]/2+r,q[a]/2-r)),d=v.map((p,a)=>p-c[a]),l=Math.hypot(...d)||1;for(let a=0;a<3;a++){P[i*3+a]=(c[a]+d[a]/l*r)/q[a];N[i*3+a]=d[a]/l*q[a]}}
+  TGM[key]={p:P,n:N,c:n,u:U}}
+ return key}
+{const p0=TBld.prototype.p;TBld.prototype.p=function(k,g,c,x,y,z,sx=1,sy=1,sz=1,ry,rx,rz){if(this.t.k==='rm'&&g==='box'&&k!=='T'&&Math.max(sx,sy,sz)<5&&Math.min(sx,sy,sz)>.025)g=uyKey(sx,sy,sz,k===255||k==='d255');return p0.call(this,k,g,c,x,y,z,sx,sy,sz,ry,rx,rz)}}
+{const f=RMT.onBeforeCompile;RMT.onBeforeCompile=s=>{f(s);s.fragmentShader='float uyH(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+s.fragmentShader.replace('vec3(.17,.155,.14)','vec3(.12,.108,.096)').replace('#include <lights_physical_fragment>',`{int uL=int(vBl+.5);if(uL==255){float a=uyH(floor(vBw*150.)),b=uyH(floor(vBw*38.));diffuseColor.rgb*=1.+(a-.5)*.2+(b-.5)*.09;}
+ float uh=vBw.y-420.;if(uh>.015&&uh<.5)diffuseColor.rgb*=mix(.74,1.,smoothstep(0.,.5,uh));}
+#include <lights_physical_fragment>`)};RMT.customProgramCacheKey=()=>'room2';RMT.needsUpdate=true}
+const uyTex=()=>{if(UY.tx)return UY.tx;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.filter='blur(7px)';x.fillStyle='#000';x.fillRect(13,13,38,38);return UY.tx=new T3.CanvasTexture(c)};
+const uyMat=(c,r=.7,o={})=>new T3.MeshStandardMaterial({color:c,roughness:r,...o});
+const uyFree=(R,x,z,r)=>{const p=R.wp(x,z);return!R.K.some(k=>{if(k.hx>3&&k.hz>3)return false;const dx=p[0]-k.x,dz=p[1]-k.z,c=C(k.a),s=S(k.a),u=dx*c-dz*s,v=dx*s+dz*c;return Math.abs(u)<k.hx+r&&Math.abs(v)<k.hz+r})};
+function uySpot(R,r,list){for(const[x,z]of list)if(uyFree(R,x,z,r))return[x,z];return null}
+function uyFish(R,L){const s=uySpot(R,.42,[[-R.w/2+.45,.9],[-R.w/2+.45,-.4],[R.w/2-.45,-.3],[R.w/2-.45,.6],[-R.w/2+.45,-R.d/2+1.2],[R.w/2-.45,-R.d/2+1.2]]);if(!s)return;const g=new T3.Group(),p=R.wp(...s);g.position.set(p[0],RY0,p[1]);g.rotation.y=R.X.a+(s[0]<0?Math.PI/2:-Math.PI/2);const add=(geo,m,x,y,z)=>{const q=new T3.Mesh(geo,m);q.position.set(x,y,z);g.add(q);return q};
+ add(new T3.BoxGeometry(.86,.6,.38),uyMat('#6a4428',.6,{emissive:'#140b04'}),0,.3,0);add(new T3.BoxGeometry(.8,.46,.32),uyMat('#8fd4f0',.05,{transparent:true,opacity:.3,depthWrite:false,emissive:'#123a4a'}),0,.84,0).renderOrder=3;add(new T3.BoxGeometry(.8,.05,.32),uyMat('#c8b078',1,{emissive:'#201a0c'}),0,.64,0);for(const y of[.61,1.08])add(new T3.BoxGeometry(.84,.035,.36),uyMat('#22262a',.4),0,y,0).material.opacity=1;
+ for(let i=0;i<5;i++)add(new T3.ConeGeometry(.022,.16+.05*(i%3),6),uyMat('#3a9a4a',.7,{emissive:'#0c2a10'}),-.3+i*.15,.74,-.08+.03*(i%2));
+ const F=[];for(let i=0;i<5;i++){const f=new T3.Group(),m=uyMat(['#ff8a2a','#ffd23a','#f0503a','#4ab0ff','#ffffff'][i],.3,{emissive:['#5a2400','#4a3a00','#4a1008','#0a2a4a','#3a3a3a'][i]}),b=new T3.Mesh(new T3.SphereGeometry(.068,14,10),m);b.scale.set(1.35,.85,.55);const t=new T3.Mesh(new T3.ConeGeometry(.052,.085,3),m);t.rotation.z=-Math.PI/2;t.position.x=-.125;const e=new T3.Mesh(new T3.SphereGeometry(.009,6,6),uyMat('#101010'));e.position.set(.058,.014,.036);f.add(b,t,e);g.add(f);F.push({f,t,k:rnd(6),s:rnd(.5,1),y:.73+i*.065})}
+ R.g.add(g);R.K.push({x:p[0],z:p[1],y:RY0+1.1,hx:.2,hz:.45,h:1.15,a:R.X.a});L.push(t=>{for(const q of F){const a=t*q.s*.7+q.k;q.f.position.set(S(a)*.3,q.y+S(a*2.3)*.025,C(a*1.7)*.07);q.f.rotation.y=C(a)>0?0:Math.PI;q.t.rotation.y=S(t*9+q.k)*.5}})}
+function uyCat(R,L){const s=uySpot(R,.3,[[.9,.5],[-.9,.5],[1.4,1.5],[-1.5,1.6],[0,.2],[1.8,-.2],[-1.8,0]]);if(!s)return;const g=new T3.Group(),p=R.wp(...s);g.position.set(p[0],RY0+.04,p[1]);
+ const cush=new T3.Mesh(new T3.TorusGeometry(.27,.09,12,30),uyMat('#b0485a',.95,{emissive:'#2a0e14'}));cush.rotation.x=Math.PI/2;cush.position.y=.06;const bed=new T3.Mesh(new T3.CylinderGeometry(.27,.27,.06,26),uyMat('#d8b890',1,{emissive:'#241c10'}));bed.position.y=.03;
+ const cat=build('cat').root,w=new T3.Group();w.add(cat);const bb=new T3.Box3().setFromObject(w),sz=bb.getSize(new T3.Vector3()),k=.46/Math.max(sz.x,sz.y,sz.z);w.scale.setScalar(k);w.position.y=.09-bb.min.y*k;g.add(cush,bed,w);g.rotation.y=R.X.a+.7;R.g.add(g);
+ const z=halo('#fff8e0',.09,.0);g.add(z);L.push(t=>{const b=1+S(t*2.1)*.035;w.scale.set(k*b,k*(2-b),k*b);w.rotation.y=S(t*.23)*.25})}
+function uyDust(R,L){const N=60,a=new Float32Array(N*3),b=[];for(let i=0;i<N;i++)b.push([rnd(-R.w/2+.4,R.w/2-.4),rnd(.4,2.4),rnd(-R.d/2+.4,R.d/2-.4),rnd(6)]);const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(a,3));const P=new T3.Points(g,new T3.PointsMaterial({color:'#fff0c0',size:.018,transparent:true,opacity:.6,depthWrite:false}));P.frustumCulled=false;R.g.add(P);L.push(t=>{for(let i=0;i<N;i++){const q=b[i],p=R.wp(q[0]+S(t*.21+q[3])*.25,q[2]+C(t*.17+q[3])*.25);a[i*3]=p[0];a[i*3+1]=RY0+q[1]+S(t*.33+q[3]*2)*.18;a[i*3+2]=p[1]}g.attributes.position.needsUpdate=true})}
+{const m0=mkRoom;mkRoom=function(X){const R=m0.apply(this,arguments);try{const L=[];
+ const sm=new T3.MeshBasicMaterial({map:uyTex(),transparent:true,opacity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+ for(const k of R.K){if(k.hx>3||k.hz>3)continue;const q=new T3.Mesh(new T3.PlaneGeometry(k.hx*2.9,k.hz*2.9),sm);q.rotation.order='YXZ';q.rotation.set(-Math.PI/2,k.a,0);q.position.set(k.x,RY0+.022,k.z);q.renderOrder=1;R.g.add(q)}
+ if(R.home||X.sd%2===0)uyCat(R,L);if(R.home||X.sd%3===0)uyFish(R,L);uyDust(R,L);
+ const t0=R.tick;R.tick=(dt,r)=>{t0&&t0(dt,r);for(const f of L)f(G.t)}}catch(e){UY.er=String(e.stack||e)}return R}}
