@@ -41,8 +41,11 @@ const _bv=V3();{const p0=posePeg;posePeg=function(t,fl,sp){if(!G.brm)return p0(t
  rot(b.legR,-1.15,0,-.22);rot(b.legL,-1.15,0,.22);rot(b.shinR,1.5,0,0);rot(b.shinL,1.5,0,0);rot(b.armR,-.85,0,.2);rot(b.armL,-.85,0,-.2);rot(b.foreR,-.55,0,.25);rot(b.foreL,-.55,0,-.25);
  h.g.updateWorldMatrix(true,true);if(b.hips){b.hips.getWorldPosition(_bv);h.g.worldToLocal(_bv)}else _bv.set(0,.55,0);m.position.copy(h.g.position);m.quaternion.copy(h.g.quaternion);m.translateY(_bv.y-.085);m.translateZ(.06)})}}
 // кнопка
-{const b=document.createElement('button');b.id='brmB';b.textContent='🧹';b.setAttribute('aria-label','Метла');b.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right));top:27%;width:54px;height:56px;border-radius:50%;border:2px solid #fff8;background:#4a2f7acc;font-size:28px;z-index:6;padding:0;touch-action:none';b.hidden=true;document.body.appendChild(b);
+{const b=document.createElement('button');b.id='brmB';b.textContent='🧹';b.setAttribute('aria-label','Метла');b.style.cssText='position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(286px + env(safe-area-inset-top));width:54px;height:54px;border-radius:50%;border:2px solid #fff8;background:#4a2f7acc;font-size:28px;z-index:6;padding:0;touch-action:none';b.hidden=true;document.body.appendChild(b);
  b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();snd();G.brm?brmLand():broomOn()};setInterval(()=>{b.hidden=!brmCan();b.textContent=G.brm?'⬇':'🧹'},300);
  addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&G.st==='play')G.brm?brmLand():broomOn()})}
 // повторный тычок сразу после взлёта не сажает: дети часто жмут дважды
 function brmLand(){if(G.t-BRM9.t0<2.2)return;G.land=G.land?0:1;if(G.land)say('land')}
+
+// на узком экране карта меньше, чтобы не налезать на кнопки под ней
+{const c=document.createElement('style');c.textContent='@media(orientation:portrait) and (max-width:520px){#mm{width:92px!important;height:92px!important}}';document.head.append(c)}
