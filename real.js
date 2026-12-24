@@ -12,7 +12,24 @@ function rhNoRib(g,P,k){const p=g.attributes.position,I=g.attributes.skinIndex,W
   const to=y<P.chest[1]-.04?0:1;let moved=0,slot=-1,low=-1;for(let j=0;j<4;j++){if(isA(ID[o+j])){const c=W[o+j],nw=Math.round(c*keep);moved+=c-nw;W[o+j]=nw;if(low<0||nw<W[o+low])low=j}else if(ID[o+j]===to)slot=j}
   if(slot<0){for(let j=0;j<4;j++)if(!W[o+j]){slot=j;break}if(slot<0){slot=low;moved+=W[o+slot];W[o+slot]=0}ID[o+slot]=to;W[o+slot]=0}W[o+slot]=Math.min(255,W[o+slot]+moved);n++}
  g.setAttribute('skinIndex',new T3.BufferAttribute(ID,4));g.setAttribute('skinWeight',new T3.BufferAttribute(W,4,true));return n}
-async function rhLoad(nm,age){const key=nm+(age>1?age:''),q='';
+/* новые фигуры для тех, кем раньше были «куклы»: друг в совместной игре и волшебница Оля.
+   Старый скелет только задаёт движения, видна новая фигура. */
+const RHX=[];RH9.col.olya={skin:'#d9a890',iris:'#6a4a9a',hair:['#07060a','#2c2438'],lash:'#0c080c',brow:'#140e14'};RH9.file={olya:'arina'};
+function rhSkin(E,o){const x=Object.assign({E,age:1,fit:null,acc:[],m:null,p:null,bad:0},o);RHX.push(x);return x}
+function rhExtra(x,m){for(const h of m.held)h.removeFromParent();m.held=[];const bn=new Map(Object.entries(x.E.B).map(([n,b])=>[b,n]));
+ for(const a of x.acc){const n=bn.get(a.parent);if(!n||!m.bones[n])continue;const w=new T3.Group(),c=a.clone(true);w.add(c);c.traverse(q=>{q.visible=true});if(n==='head'){w.scale.setScalar(.72);w.position.y=-.09}m.bones[n].add(w);m.held.push(w)}
+ const f=x.fit;if(f)for(const k in m.cloth){const c=m.cloth[k],col=k==='stocking'||k==='trousers'||k==='denim'?f.leg||(k!=='stocking'&&f.sk):k==='boot'?f.sh:c.y>m.P.hips[1]?f.top:f.sk;if(col)c.mat.color.set(col);else c.mat.color.copy(c.o)}}
+function rhExt(hid){for(const x of RHX){const E=x.E,m=x.m;if(!rhShown(E.root)){if(m)m.root.visible=false;continue}
+ if(!m){if(x.bad>3)continue;if(!x.p)x.p=rhLoad(x.nm,x.age).then(q=>{q.root.visible=false;sc.add(q.root);x.m=q;x.dirty=1}).catch(e=>{x.bad++;x.p=null;console.warn('фигура не загрузилась '+x.nm+' '+e)})}
+ E.root.traverse(o=>{if((o.isMesh||o.isSprite&&!x.keepGlow)&&o.visible&&!o.userData.keep){o.visible=false;hid.push(o)}});if(!m)continue;
+ if(x.dirty){x.dirty=0;rhExtra(x,m);x.init&&x.init(m)}
+ for(const n of RH9.names){const b=E.B[n];if(b)m.bones[n].rotation.copy(b.rotation);else m.bones[n].rotation.set(0,0,0)}
+ E.root.updateWorldMatrix(true,true);E.root.matrixWorld.decompose(rhV,rhQ,rhS);const R=m.root;let k=RH9.sc;
+ if(x.fitH){let y=0;for(let b=E.B.head;b&&b.isBone;b=b.parent)y+=b.o.y;k=y/m.P.head[1]}const s=rhS.x*k;R.quaternion.copy(rhQ);R.scale.setScalar(s);
+ if(E.B.legR.rotation.x<-.9&&E.B.legL.rotation.x<-.9){const hp=E.B.hips.getWorldPosition(V3());rhOff.set(0,m.P.hips[1]*s,0).applyQuaternion(rhQ);R.position.copy(hp).sub(rhOff)}
+ else{R.position.copy(rhV);R.position.y+=(E.B.hips.position.y-E.B.hips.o.y)*rhS.x}
+ R.visible=true}}
+async function rhLoad(nm,age){const key=((RH9.file||{})[nm]||nm)+(age>1?age:''),q='';
  const[J,B,map]=await Promise.all([fetch('r/'+key+'.json'+q).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('r/'+key+'.bin'+q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T3.TextureLoader().loadAsync('r/'+key+'_skin.jpg'+q)]);
  map.colorSpace=T3.SRGBColorSpace;map.anisotropy=8;
  const M=KMAT(T3,{...RH9.col[nm],map}),root=new T3.Group(),bones={},P=J._.joints;
@@ -72,6 +89,7 @@ function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c)
   H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
  }
  for(const k in RH9.c){const m=RH9.c[k].m;if(m&&!used.has(m)&&!m.ext)m.root.visible=false}
+ try{rhExt(hid)}catch(e){if(!RH9.errX){RH9.errX=e.message;console.warn('новые фигуры',e)}}
  return hid}
 // перед каждым кадром подменяем фигуры, после кадра возвращаем всё как было
 {const r0=rd.render.bind(rd);let busy=0;rd.render=function(s,c){if(s!==sc||busy)return r0(s,c);busy=1;let hid=[];try{hid=rhFrame()}catch(e){if(!RH9.err){RH9.err=e.message;console.warn('новые герои',e)}}
