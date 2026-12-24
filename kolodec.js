@@ -1,0 +1,14 @@
+// ---------- колодец и лавка в Эдеме: камень, дранка, ворот, цветы ----------
+const KLD={g:null,er:0};
+function kldMats(){const grain=(base,dark)=>dvTex((x,r)=>{x.fillStyle=base;x.fillRect(0,0,512,512);for(let i=0;i<520;i++){const y=r()*512,u=r()*512;x.strokeStyle=r()<.6?dark:'rgba(255,230,190,.25)';x.globalAlpha=.25+r()*.5;x.lineWidth=1+r()*3;x.beginPath();x.moveTo(u,y);x.bezierCurveTo(u+40,y+r()*10-5,u+90,y+r()*10-5,u+140,y+r()*14-7);x.stroke()}x.globalAlpha=1;dvNoise(x,r,900,.14)});
+ const rock=(base,moss)=>dvTex((x,r)=>{x.fillStyle=base;x.fillRect(0,0,512,512);dvNoise(x,r,5200,.2);for(let i=0;i<34;i++){x.strokeStyle='rgba(50,40,30,.35)';x.lineWidth=1+r()*1.6;let u=r()*512,v=r()*512;x.beginPath();x.moveTo(u,v);for(let k=0;k<5;k++){u+=r()*40-20;v+=r()*40-20;x.lineTo(u,v)}x.stroke()}for(let i=0;i<moss;i++){x.fillStyle=`rgba(${80+r()*40},${110+r()*40},40,${.12+r()*.3})`;x.beginPath();x.arc(r()*512,r()*512,2+r()*9,0,7);x.fill()}});
+ const wd=grain('#8a5a34','#3a2010'),wd2=grain('#a4713f','#4a2a12'),st=rock('#b5ac9c',130),cb=rock('#a89c8a',60),cl=rock('#e8e2d6',0),
+  T=(tex,k,o={})=>dvTri({side:2,roughness:.85,...o},tex,k),C_=(c,o={})=>dvP(c,{roughness:.7,...o});
+ return{st1:T(st,1.1),st2:dvTri({side:2,roughness:.85,color:'#d8ccb8'},st,1.3),st3:dvTri({side:2,roughness:.85,color:'#c4bfb8'},st,.9),cap:T(cl,.9,{color:'#cfc6b4'}),mortar:T(cl,1.4,{color:'#8d8373'}),
+  cob1:T(cb,1.3),cob2:dvTri({side:2,roughness:.8,color:'#cdb89c'},cb,1.6),cob3:dvTri({side:2,roughness:.8,color:'#a7a29a'},cb,1.1),
+  wood:T(wd,1.2,{roughness:.65}),wood2:T(wd2,1.4,{roughness:.65}),cap_w:T(wd2,.9,{roughness:.45,clearcoat:.4}),sh1:T(wd,1.8,{color:'#c4503a'}),sh2:T(wd,2.1,{color:'#a83a30'}),sh3:T(wd,1.5,{color:'#d86a44'}),
+  iron:C_('#3c3a3a',{metalness:.75,roughness:.45}),rope:T(grain('#c8a870','#6a4a24'),4),water:C_('#2a6a80',{roughness:.04,metalness:.3,emissive:'#0c3444',emissiveIntensity:.5}),
+  moss:C_('#5a7a2a',{roughness:1}),soil:C_('#3a2618',{roughness:1}),leaf:C_('#4a8a30'),red:C_('#d8252f',{roughness:.35,clearcoat:.6}),yellow:C_('#f8c428',{roughness:.45}),white:C_('#fbf6ea'),blue:C_('#3a7ae0'),pink:C_('#f06aa0'),pumpkin:C_('#e8761c',{roughness:.5}),
+  cloth_r:T(grain('#e8e0d8','#a89888'),2.2,{color:'#d8344a',roughness:.9}),cloth_w:T(grain('#f8f0e0','#b8a890'),2.2,{roughness:.9}),sack:T(grain('#c4a978','#6a5434'),3,{roughness:1}),pot_b:C_('#3a62b0',{clearcoat:.8,roughness:.25}),pot_o:C_('#c4702e',{clearcoat:.5,roughness:.3}),pot_t:C_('#2a8a80',{clearcoat:.8,roughness:.25})}}
+{const W=new T3.Group();W.position.set(0,HT(0,24),24);sc.add(W);KLD.g=W;LAV9.position.set(8.2,HT(8.2,21),21);LAV9.rotation.y=-1.2;sc.add(LAV9);noSnow&&0;
+ txLoad('well').then(R=>{const M=kldMats();for(const[part,to]of[['well',W],['stall',LAV9]])for(const{m,g}of R.parts[part]){const o=new T3.Mesh(g,M[m]||M.st1);o.castShadow=!PHONE;o.receiveShadow=true;to.add(o)}}).catch(e=>{KLD.er=String(e);console.warn('колодец',e)})}
