@@ -117,3 +117,6 @@ const MAPB=document.createElement('canvas'),MBN=512,MBS=2040;MAPB.width=MAPB.hei
 // --- общий ход ---
 let bgL=0,bgF=0;function bigTick(f){const x=f.x,z=f.z,D=Math.hypot(x,z),jump=Math.hypot(x-(bigTick.x||0),z-(bigTick.z||0))>90&&x<8000&&D>200;bigTick.x=x;bigTick.z=z;bgF++;tilesTick(x,z,jump);vegTick(x,z,jump);hwTick(x,z,jump);if(bgF>200)mapTick(1);if(bgF%5===0||jump){let one=0;for(const o of RDG){const d=Math.hypot(o.x-x,o.z-z);if(d<(PHONE?300:520)&&x<8000){if(!o.m&&(jump||!one++)){o.m=roadMesh(o)}if(o.m&&!o.on){sc.add(o.m);o.on=1}}else if(o.on){sc.remove(o.m);o.on=0;o.m.geometry.dispose();o.m=null}}for(const g of BRM)g.visible=Math.hypot(g.cx-x,g.cz-z)<(PHONE?640:900)}}
 {const w0=worldTick;worldTick=function(t,f){w0(t,f);bigTick(f)}}
+
+// земля не рисуется в два слоя: там, где уже лежат большие куски, внутренние квадраты прячем (иначе рябит)
+for(const k in CHK){const c=CHK[k],x=-SZ/2+(c.a+.5)*CHW,z=-SZ/2+(c.b+.5)*CHW;if(Math.hypot(x,z)>WIN+26&&c.m){c.m.visible=false;c.m.userData.dub=1}}
