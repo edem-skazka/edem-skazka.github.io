@@ -63,8 +63,7 @@ function gFollow(dt,L){const list=G.st==='play'||G.st==='talk'?crew():[];
   if(!m)return;const R_=m.root;if(hide){R_.visible=false;if(f.br)f.br.visible=false;return}
   const H=Object.create(EV.E,{name:{value:f.k},acc:{value:null}});const key=f.k+'_'+G.fit[f.k==='adam'?1:0];if(m.key_!==key){m.key_=key;rhDress(m,f.k==='adam'?1:0,H)}
   R_.visible=true;m.ext=true;R_.scale.setScalar(EV.g.scale.x*RH9.sc*.96);
-  if(fly){const B=m.bones;for(const n of RH9.names)B[n].rotation.set(0,0,0);B.hips.rotation.x=.25;B.chest.rotation.x=.22;B.head.rotation.x=-.3;for(const[n,x,z]of[['legR',-1.2,-.22],['legL',-1.2,.22],['shinR',1.35,0],['shinL',1.35,0],['armR',-.75,-.12],['armL',-.75,.12],['foreR',-.55,0],['foreL',-.55,0]])B[n].rotation.set(x,0,z);R_.position.copy(f.p);R_.position.y+=.05;R_.rotation.set(0,f.yaw,0);
-   if(!f.br){f.br=brmMake();sc.add(f.br)}f.br.visible=true;f.br.position.copy(f.p);f.br.position.y+=m.P.hips[1]*R_.scale.y-.11;f.br.rotation.set(0,f.yaw,0)}
+  if(fly){if(!f.br){f.br=brmMake();sc.add(f.br)}R_.visible=true;mtRide(m,f.p,f.yaw,L.pt,L.bank,f.br)}
   else{if(f.br)f.br.visible=false;R_.rotation.set(0,f.yaw,0);const res=anFrame(m,EV.E,f,2);if(res.bob!==undefined)anPlace(m,f,res,R_.scale.x);else{R_.position.copy(f.p)}}})}
 let gHeal=0;
 {const t0=autoTick;autoTick=function(dt,h){t0(dt,h);try{if(G.act)G.act=0;if(PAIR)setPair('');const k=me();
