@@ -4,7 +4,7 @@ const RH9={c:{},age:1,sc:.92,
   paulina:{skin:'#d39a7c',iris:'#6a3c1a',hair:['#2a150a','#6e4024'],lash:'#1c100a',brow:'#33201a'},arina:{skin:'#d79f80',iris:'#22120a',hair:['#5a3c18','#a8844c'],lash:'#120a06',brow:'#6e5030'},agnesha:{skin:'#d09878',iris:'#4a2a16',hair:['#070606','#2a2220'],lash:'#0e0a08',brow:'#17110e'}},
  names:['hips','chest','head','armR','foreR','handR','legR','shinR','footR','armL','foreL','handL','legL','shinL','footL'],
  par:{chest:'hips',head:'chest',armR:'chest',foreR:'armR',handR:'foreR',legR:'hips',shinR:'legR',footR:'shinR',armL:'chest',foreL:'armL',handL:'foreL',legL:'hips',shinL:'legL',footL:'shinL'}};
-const rhOn=()=>!G.f.oldh;
+const rhOn=()=>true;
 // платье и жилет не тянутся за поднятой рукой: за рукой идёт только рукав
 function rhNoRib(g,P,k){const p=g.attributes.position,I=g.attributes.skinIndex,W=Uint8Array.from(g.attributes.skinWeight.array),ID=Uint8Array.from(I.array),arm=[[P.armR,P.foreR,P.handR],[P.armL,P.foreL,P.handL]],k_=Math.abs(P.armR[0])/.12,slv=/shirt|collar/.test(k),r0=(slv?.052:.038)*k_,r1=(slv?.085:.062)*k_,isA=b=>(b>=3&&b<=5)||(b>=9&&b<=11);
  const seg=(x,y,z,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],t=clamp(((x-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz),0,1);return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t,z-a[2]-dz*t)};let n=0;
@@ -59,6 +59,7 @@ function rhPose(m,H,h,i){const B=m.bones,adam=H.name==='adam';
  return seated}
 function rhSlot(i){const h=hero[i],H=i&&PAIR&&PXS?PXS.E:i?AD.A:EV.E;return{h,H}}
 function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c){const m=RH9.c[k].m;if(m)m.root.visible=false}return hid}
+ /* второй «кукольный» герой на волке в игре больше не участвует */const A1=hero[1];if(A1&&A1.g&&A1.g.visible){A1.g.visible=false}
  for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m){/* старую фигурку не показываем, пока грузится новая */if(!(RH9.fail&&RH9.fail[H.name]>3))H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});continue}
   if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',res=anFrame(m,H,h,i),seated=res.seated;
   const key=PAIR+i+'_'+G.fit[i]+JSON.stringify((G.f.tint||{})[(i&&PR2?'s':i)+'_'+G.fit[i]]||'');if(m.acc!==H.acc||m.key_!==key){m.acc=H.acc;m.key_=key;rhDress(m,i,H)}
