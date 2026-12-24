@@ -31,7 +31,21 @@ for(let i=0;i<2;i++){const n=FITS[i].length-1;if(G.own&&G.own[i]&&!G.own[i].incl
  const sc_=new T3.Group();for(let k=0;k<14;k++){const a=k/14*6.283,m=new T3.Mesh(new T3.SphereGeometry(.034,8,6),k%2?teal:yel);m.position.set(S(a)*.075,0,C(a)*.066);sc_.add(m)}
  for(let k=0;k<6;k++){const m=new T3.Mesh(new T3.BoxGeometry(.06,.042,.022),k%2?teal:yel);m.position.set(.045,-.045-k*.042,.092+k*.003);sc_.add(m)}
  const bdg=new T3.Mesh(new T3.OctahedronGeometry(.028),gold);bdg.position.set(-.055,-.09,.098);bdg.scale.z=.35;sc_.add(bdg);const ch=b.chest;H.root.updateWorldMatrix(true,true);const hy=b.head.getWorldPosition(V3()),cy=ch.getWorldPosition(V3());sc_.position.y=Math.max(.05,hy.y-cy.y-.015);add(ch,sc_);
- const w=new T3.Group(),st=new T3.Mesh(new T3.CylinderGeometry(.006,.012,.24,8),std0('#5a3820',.6));st.position.y=-.09;w.add(st);const tip=new T3.Mesh(new T3.SphereGeometry(.016,10,8),new T3.MeshBasicMaterial({color:'#fff6b0'}));tip.position.y=-.215;w.add(tip);w.rotation.x=-1.2;w.position.y=-.02;add(b.foreR,w)}}
+ add(b.foreR,mgWand(H.name))}}
+// у каждой волшебницы своя палочка
+function mgWand(nm){const K={paulina:['#5b2a63','#c98bff','gem'],arina:['#e8cfa0','#ffd54a','star'],eva:['#5a3820','#9dffc0','leaf'],adam:['#27407a','#8fd8ff','ball'],agnesha:['#1c1614','#ff8ac4','heart']}[nm]||['#5a3820','#fff6b0','ball'];
+ const w=new T3.Group(),st=new T3.Mesh(new T3.CylinderGeometry(.006,.012,.25,8),std0(K[0],.55));st.position.y=-.095;w.add(st);
+ for(const y of[-.01,-.05]){const r=new T3.Mesh(new T3.TorusGeometry(.012,.0035,6,14),met('#d8a93a'));r.rotation.x=Math.PI/2;r.position.y=y;w.add(r)}
+ const glow=new T3.MeshBasicMaterial({color:K[1]}),t=new T3.Group();t.position.y=-.232;w.add(t);const M=(g,x=0,y=0)=>{const m=new T3.Mesh(g,glow);m.position.set(x,y,0);t.add(m);return m};
+ if(K[2]==='gem')M(new T3.OctahedronGeometry(.024)).scale.y=1.6;
+ else if(K[2]==='star'){const sh=new T3.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.015:.036;sh.lineTo(S(a)*r,C(a)*r)}const m=M(new T3.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:false}));m.position.z=-.004}
+ else if(K[2]==='heart'){for(const d of[-1,1])M(new T3.SphereGeometry(.014,10,8),d*.01,.004);M(new T3.ConeGeometry(.022,.03,12),0,-.014).rotation.x=Math.PI}
+ else if(K[2]==='leaf'){M(new T3.SphereGeometry(.018,10,8)).scale.set(.7,1.7,.35)}
+ else M(new T3.SphereGeometry(.018,12,10));
+ w.rotation.x=-1.2;w.position.y=-.02;return w}
+// Паулина и Арина с самого начала одеты чародейками
+{const t0=autoTick;let seen='';autoTick=function(dt,h){t0(dt,h);if(G.st!=='play')return;const k=PAIR==='sis'&&PXS&&!AGM?'sis':'';if(k&&!G.f.wizs){const n=FITS[0].findIndex(f=>f.wiz);if(n>=0){dress(0,n);dress(1,n);G.f.wizs=1;save()}}seen=k}}
+
 
 // 3. Замок чародеев: высокие башни с островерхими крышами, окна со светом, и злой колдун во дворе
 const WZ={g:new T3.Group(),hp:8,out:0,cd:0,bolts:[],hello:0};
