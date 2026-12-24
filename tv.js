@@ -1,7 +1,7 @@
 // ---------- Режим телевизора: слабый процессор, поэтому картинка проще ----------
-{const b=document.createElement('button');b.id='tvb';b.textContent=window.ETV?'📺 Телевизор: лёгкая картинка':'📺 Это телевизор';
+{const b=document.createElement('button');b.id='tvb';b.textContent=window.ETV?'✓ Режим телевизора включён':'📺 Это телевизор';
  b.style.cssText='position:fixed;right:10px;top:10px;z-index:99999;font:700 15px Nunito,sans-serif;padding:9px 14px;border:0;border-radius:99px;background:#14225ae0;color:#fff;cursor:pointer';
- b.onclick=e=>{e.stopPropagation();try{localStorage.edemTV=window.ETV?'0':'1'}catch(x){}location.href=location.pathname};document.body.append(b);
+ b.onclick=e=>{e.stopPropagation();if(window.ETV)return;try{localStorage.edemTV2='1'}catch(x){}location.reload()};if(window.ETV)b.style.cursor='default';document.body.append(b);
  setInterval(()=>{b.style.display=G.st==='title'?'':'none'},700)}
 if(window.ETV){const max=()=>Math.min(1,854/Math.max(innerWidth,innerHeight)),set=rd.setPixelRatio.bind(rd);rd.setPixelRatio=v=>set(Math.min(v,max()));
  PR=max();rd.setPixelRatio(PR);rd.setSize(innerWidth,innerHeight);
