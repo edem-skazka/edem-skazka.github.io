@@ -18,7 +18,7 @@ function brmMake(){const g=new T3.Group(),bark=std0('#5a361c',.85),bark2=std0('#
  for(let i=0;i<6;i++){const t=new T3.Mesh(new T3.TorusGeometry(.031,.0055,6,20),leather);const c=cu.getPointAt(.36+i*.012);t.position.copy(c);g.add(t)}
  g.traverse(m=>{if(m.isMesh){m.castShadow=!PHONE;m.frustumCulled=false}});g.scale.setScalar(1.1);return g}
 const brmCan=()=>G.st==='play'&&!G.car&&!G.train&&!G.uw&&!G.room&&!HOME.in&&!G.cat&&(!G.fly||G.brm)&&!hero[G.act].path&&!hero[G.act].mt&&!(RD9&&RD9.on);
-function broomOn(){if(!brmCan()||G.brm)return;if(boss){say('nofly',0,'cut');return}BRM9.t0=G.t;if(EV.wr)wolfOff();setRide(0,1);WF.g.visible=false;G.crawl=0;G.brm=1;G.fly=1;G.land=0;K.d=0;BRM9.lead=hero[G.act];const f=hero[G.act^1],h=BRM9.lead;
+function broomOn(){if(!brmCan()||G.brm)return;if(boss){const q=boss.p,h=hero[G.act].p;if(!q||Math.hypot(q.x-h.x,q.z-h.z)<40){say('nofly',0,'cut');return}}BRM9.t0=G.t;if(EV.wr)wolfOff();setRide(0,1);WF.g.visible=false;G.crawl=0;G.brm=1;G.fly=1;G.land=0;K.d=0;BRM9.lead=hero[G.act];const f=hero[G.act^1],h=BRM9.lead;
  for(const k of hero){k.v.set(0,0,0);k.roll=k.atk=0;k.mt=k.path=null;k.on=null;k.swm=0}h.vy=5;h.p.y+=.3;f.p.set(h.p.x-C(h.yaw)*1.5,h.p.y,h.p.z+S(h.yaw)*1.5);f.yaw=h.yaw;
  hero.forEach((k,i)=>{if(!BRM9.m[i]){BRM9.m[i]=brmMake();sc.add(BRM9.m[i])}BRM9.m[i].visible=true});SF.win();burst(h.p.clone().add(V3(0,.8,0)),40,['#ffe58a','#fff','#8fd0ff','#b8a0ff'],5,3,.18);say('',3.5,'q','Полетели на мётлах! Синяя кнопка: вверх, зелёная: вниз');if(!G.f.brm){G.f.brm=1;G.gold+=10;hud()}btns();ui()}
 function broomOff(){if(!G.brm)return;G.brm=0;G.fly=0;G.land=0;for(const m of BRM9.m)m.visible=false;const h=BRM9.lead,f=hero[0]===h?hero[1]:hero[0];
@@ -29,9 +29,9 @@ function broomOff(){if(!G.brm)return;G.brm=0;G.fly=0;G.land=0;for(const m of BRM
 {const m0=moveHero;moveHero=function(h,dt,mx,mz,sp,jump){if(!G.brm)return m0(h,dt,mx,mz,sp,jump);const L=BRM9.lead;if(h!==L)return;
  const l=Math.min(1,Math.hypot(mx,mz)),sf=G.land?.35:1,V=(G.tb>0?34:21)*sf;h.v.x+=(mx*V-h.v.x)*Math.min(1,dt*2.1);h.v.z+=(mz*V-h.v.z)*Math.min(1,dt*2.1);
  const oy=h.yaw;if(l>.12)h.yaw=turn(h.yaw,Math.atan2(mx,mz),dt*5);const y=wr(h.yaw-oy)/Math.max(dt,.001),up=K.u?11:K.d?-12:G.land?-9:G.t-BRM9.t0<1.6?9:0;h.vy=(h.vy||0)+(up-(h.vy||0))*Math.min(1,dt*3.8);h.p.x+=h.v.x*dt;h.p.z+=h.v.z*dt;h.p.y+=h.vy*dt;
- const q=Math.hypot(h.p.x,h.p.z);if(q>600&&h.p.x<8000){h.p.x*=600/q;h.p.z*=600/q}const g=Math.max(WL,GH(h.p.x,h.p.z,h.p.y+.6)),wa=g<=WL+.02;
+ if(h.p.x<8000){const e=SZ/2-4;h.p.x=clamp(h.p.x,-e,e);h.p.z=clamp(h.p.z,-e,e)}const g=Math.max(WL,GH(h.p.x,h.p.z,h.p.y+.6)),wa=g<=WL+.02;
  if(h.p.y<g+.25){h.p.y=g+.25;h.vy=Math.max(0,h.vy);if((G.land||K.d)&&!wa&&g>0){h.p.y=g;broomOff();return}if(G.land&&wa){G.land=0;say('nowater');h.vy=3}}
- h.p.y=Math.min(h.p.y,110);h.bank=(h.bank||0)+(clamp(y*-.2,-.6,.6)-(h.bank||0))*Math.min(1,dt*4.5);h.pt=(h.pt||0)+(clamp(-h.vy*.032+l*.12,-.4,.4)-(h.pt||0))*Math.min(1,dt*4);
+ h.p.y=Math.min(h.p.y,220);h.bank=(h.bank||0)+(clamp(y*-.2,-.6,.6)-(h.bank||0))*Math.min(1,dt*4.5);h.pt=(h.pt||0)+(clamp(-h.vy*.032+l*.12,-.4,.4)-(h.pt||0))*Math.min(1,dt*4);
  // второй летит рядом
  const f=hero[0]===h?hero[1]:hero[0],tx=h.p.x-C(h.yaw)*1.7-S(h.yaw)*1.1,tz=h.p.z+S(h.yaw)*1.7-C(h.yaw)*1.1,k=Math.min(1,dt*5);f.p.x+=(tx-f.p.x)*k;f.p.z+=(tz-f.p.z)*k;f.p.y+=(h.p.y+S(G.t*2.3)*.18-f.p.y)*k;f.yaw=turn(f.yaw,h.yaw,dt*5);f.bank=h.bank;f.pt=h.pt;
  for(const a of[h,f]){a.air=1;a.run=0;a.inv-=dt;a.cd-=dt;a.xcd=Math.max(0,a.xcd-dt);a.joy-=dt}
