@@ -1,0 +1,70 @@
+// ---------- Новые герои: реалистичные модели поверх прежних скелетов ----------
+const RH9={c:{},age:1,sc:.92,
+ col:{eva:{skin:'#d9a283',iris:'#4a7a4c',hair:['#7a5a2c','#d2ae70'],lash:'#2a1a10',brow:'#5c3f1f'},adam:{skin:'#d59d7f',iris:'#4a7ea8',hair:['#76542a','#cfa96a'],lash:'#33241a',brow:'#6e5028'},
+  paulina:{skin:'#d39a7c',iris:'#6a3c1a',hair:['#2a150a','#6e4024'],lash:'#1c100a',brow:'#33201a'},arina:{skin:'#d79f80',iris:'#22120a',hair:['#5a3c18','#a8844c'],lash:'#120a06',brow:'#6e5030'},agnesha:{skin:'#d09878',iris:'#4a2a16',hair:['#070606','#2a2220'],lash:'#0e0a08',brow:'#17110e'}},
+ names:['hips','chest','head','armR','foreR','handR','legR','shinR','footR','armL','foreL','handL','legL','shinL','footL'],
+ par:{chest:'hips',head:'chest',armR:'chest',foreR:'armR',handR:'foreR',legR:'hips',shinR:'legR',footR:'shinR',armL:'chest',foreL:'armL',handL:'foreL',legL:'hips',shinL:'legL',footL:'shinL'}};
+const rhOn=()=>!G.f.oldh;
+async function rhLoad(nm,age){const key=nm+(age>1?age:''),q='';
+ const[J,B,map]=await Promise.all([fetch('r/'+key+'.json'+q).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('r/'+key+'.bin'+q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T3.TextureLoader().loadAsync('r/'+key+'_skin.jpg'+q)]);
+ map.colorSpace=T3.SRGBColorSpace;map.anisotropy=8;
+ const M=KMAT(T3,{...RH9.col[nm],map}),root=new T3.Group(),bones={},P=J._.joints;
+ for(const n of RH9.names){const b=new T3.Bone(),p=RH9.par[n],o=p?P[p]:[0,0,0];b.position.set(P[n][0]-o[0],P[n][1]-o[1],P[n][2]-o[2]);(p?bones[p]:root).add(b);bones[n]=b;b.userData.o=b.position.clone()}
+ root.updateMatrixWorld(true);const sk=new T3.Skeleton(RH9.names.map(n=>bones[n])),cloth={};
+ for(const k in J){if(k==='_')continue;const e=J[k],g=new T3.BufferGeometry(),at=(A,o,c,norm)=>new T3.BufferAttribute(new A(B,o,e.n*c),c,norm);
+  g.setAttribute('position',new T3.Float16BufferAttribute(new Uint16Array(B,e.p,e.n*3),3));g.setAttribute('normal',at(Int8Array,e.nr,3,true));
+  for(const a in e.a){const[o,c,t]=e.a[a];g.setAttribute(a,t==='u1'?at(Uint8Array,o,c,true):t==='i1'?at(Int8Array,o,c,true):new T3.Float16BufferAttribute(new Uint16Array(B,o,e.n*c),c))}
+  g.setIndex(new T3.BufferAttribute(new(e.i32?Uint32Array:Uint16Array)(B,e.ix,e.i),1));
+  const mat=M[k]||new T3.MeshStandardMaterial({color:'#888',side:2});mat.defines={...mat.defines,NOSNOW:1};let m;
+  if(k==='eyeL'||k==='eyeR'){m=new T3.Mesh(g,mat);const c=J._.eyes[k==='eyeL'?0:1];m.position.set(c[0]-P.head[0],c[1]-P.head[1],c[2]-P.head[2]);bones.head.add(m)}
+  else{g.setAttribute('skinIndex',at(Uint8Array,e.si,4));g.setAttribute('skinWeight',at(Uint8Array,e.sw,4,true));m=new T3.SkinnedMesh(g,mat);root.add(m);m.bind(sk,new T3.Matrix4());m.frustumCulled=false;m.castShadow=!/hair|lash|brow|metal|sole/.test(k)||(k==='hair'&&!PHONE);m.receiveShadow=true}
+  m.name=k;if(!/skin|hand|hair|lash|brow|eye|shirt|collar|metal|leather|strap|pouch|sole|red|sash/.test(k)){m.geometry.computeBoundingBox();cloth[k]={mat,o:mat.color.clone(),y:(m.geometry.boundingBox.min.y+m.geometry.boundingBox.max.y)/2}}}
+ return{key,nm,age,root,bones,P,cloth,wiz:null,acc:null,held:[]}}
+// модель для персонажа: пока грузится, виден прежний
+function rhGet(nm){const age=G.f.age||1,key=nm+(age>1?age:''),c=RH9.c[key];if(c)return c.m;const o=RH9.c[key]={m:null};rhLoad(nm,age).then(m=>{o.m=m;m.root.visible=false;sc.add(m.root)}).catch(e=>{console.warn('новый герой не загрузился '+key+' '+e+' '+(e&&e.stack))});return null}
+// наряд: цвета и волшебные вещи
+function rhWiz(m){const g=m.root,was=new Set(g.children);for(const n of RH9.names)m.bones[n].rotation.set(0,0,0);const p0=g.position.clone(),q0=g.quaternion.clone(),s0=g.scale.clone();g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);
+ try{WIZ(T3,g,m.nm)}catch(e){console.warn('наряд чародея',e)}g.updateMatrixWorld(true);const h=m.P.head[1],add=g.children.filter(c=>!was.has(c)),out=[];
+ for(const c of add){c.traverse(o=>{if(o.material)o.material.defines={...o.material.defines,NOSNOW:1}});const w=new T3.Box3().setFromObject(c),y=(w.min.y+w.max.y)/2,x=(w.min.x+w.max.x)/2;
+  const b=y>h?'head':x<-.14&&y<h*.75?'handR':'chest';m.bones[b].attach(c);out.push(c)}
+ g.position.copy(p0);g.quaternion.copy(q0);g.scale.copy(s0);return out}
+const rhGrey=['top','sk','leg','sh'];
+function rhDress(m,i,H){const f=(typeof TNT==='function'?TNT(i,G.fit[i]):0)||FL(i)[G.fit[i]]||{};
+ for(const k in m.cloth){const c=m.cloth[k],col=f.wiz?0:k==='stocking'||k==='trousers'||k==='denim'?f.leg||(k!=='stocking'&&f.sk):k==='boot'?f.sh:c.y>m.P.hips[1]?f.top:f.sk;if(col)c.mat.color.set(col);else c.mat.color.copy(c.o)}
+ if(f.wiz&&!m.wiz&&window.WIZ&&/paul|arin|eva|adam|agn/.test(m.nm))m.wiz=rhWiz(m);for(const o of m.wiz||[])o.visible=!!f.wiz;
+ // украшения прежнего наряда (короны, крылья, шапки) переносим на новую фигуру
+ for(const o of m.held)o.removeFromParent();m.held=[];if(f.wiz)return;
+ const bn=new Map(Object.entries(H.B).map(([n,b])=>[b,n]));
+ for(const a of H.acc||[]){const n=bn.get(a.parent);if(!n||!m.bones[n])continue;let skin=false;a.traverse(o=>{if(o.isSkinnedMesh)skin=true});if(skin)continue;const c=a.clone(true),w=new T3.Group();w.add(c);c.traverse(o=>{o.visible=true});
+  if(n==='head'){w.scale.setScalar(.72);w.position.y=-.09}m.bones[n].add(w);m.held.push(w)}}
+const rhShown=o=>{for(;o;o=o.parent){if(!o.visible)return false;if(o===sc)return true}return false};
+const rhV=V3(),rhQ=new T3.Quaternion(),rhS=V3(),rhOff=V3();
+// позы: копируем движения прежнего скелета; у Адама своя походка (его прежний скелет сидел верхом)
+function rhPose(m,H,h,i){const B=m.bones,adam=H.name==='adam';
+ for(const n of RH9.names){const s=H.B[n];if(s)B[n].rotation.copy(s.rotation);else B[n].rotation.set(0,0,0)}
+ const seated=G.ride||(H.B.legR&&!adam&&H.B.legR.rotation.x<-.9&&H.B.legL.rotation.x<-.9);
+ if(adam){const r=h.run||0,q=S(h.ph||0),c=C(h.ph||0);
+  if(seated){rot(B.legR,-1.25,0,-.45);rot(B.legL,-1.25,0,.45);rot(B.shinR,1.3,0,.2);rot(B.shinL,1.3,0,-.2)}
+  else if(h.air){rot(B.legR,-.9,0,0);rot(B.legL,.35,0,0);rot(B.shinR,1.1,0,0);rot(B.shinL,.7,0,0)}
+  else{rot(B.legR,-r*q*.95,0,0);rot(B.legL,r*q*.95,0,0);rot(B.shinR,r*(.3+Math.max(0,-c)*1.15),0,0);rot(B.shinL,r*(.3+Math.max(0,c)*1.15),0,0)}
+  if(!(h.atk>0)&&!(h.horn>0)&&!seated){rot(B.armR,-r*q*.7,0,-.05);rot(B.armL,r*q*.7,0,.05);rot(B.foreR,-.25-r*.6,0,0);rot(B.foreL,-.25-r*.6,0,0)}
+  B.hips.rotation.set(r*.08,0,0)}
+ return seated}
+function rhSlot(i){const h=hero[i],H=i&&PAIR&&PXS?PXS.E:i?AD.A:EV.E;return{h,H}}
+function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c){const m=RH9.c[k].m;if(m)m.root.visible=false}return hid}
+ for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m)continue;
+  if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',seated=rhPose(m,H,h,i);
+  const key=PAIR+i+'_'+G.fit[i]+JSON.stringify((G.f.tint||{})[(i&&PR2?'s':i)+'_'+G.fit[i]]||'');if(m.acc!==H.acc||m.key_!==key){m.acc=H.acc;m.key_=key;rhDress(m,i,H)}
+  H.root.updateWorldMatrix(true,true);H.root.matrixWorld.decompose(rhV,rhQ,rhS);const R=m.root,s=rhS.x*RH9.sc;R.quaternion.copy(rhQ);R.scale.setScalar(s);
+  const hp=H.B.hips.getWorldPosition(V3());
+  if(seated){rhOff.set(0,(m.P.hips[1]-(adam&&G.ride?.085:0))*s,0).applyQuaternion(rhQ);R.position.copy(hp).sub(rhOff)}
+  else if(adam){const g=h.p;R.position.set(g.x,g.y,g.z);R.position.y+=Math.abs(S(h.ph||0))*(h.run||0)*.035}
+  else{const bob=H.B.hips.position.y-H.B.hips.o.y;R.position.copy(rhV);R.position.y+=bob*rhS.x}
+  R.visible=true;
+  H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
+ }
+ for(const k in RH9.c){const m=RH9.c[k].m;if(m&&!used.has(m))m.root.visible=false}
+ return hid}
+// перед каждым кадром подменяем фигуры, после кадра возвращаем всё как было
+{const r0=rd.render.bind(rd);let busy=0;rd.render=function(s,c){if(s!==sc||busy)return r0(s,c);busy=1;let hid=[];try{hid=rhFrame()}catch(e){if(!RH9.err){RH9.err=e.message;console.warn('новые герои',e)}}
+ try{r0(s,c)}finally{for(const o of hid)o.visible=true;busy=0}}}
