@@ -18,6 +18,8 @@ function nchSet(n){NCH.on=n;for(const l of NCH.pool)l.visible=!!n;for(const l of
 {const s0=setNight;setNight=function(n){NM=null;s0(n);if(n>0){sun.intensity=lerp(6.6,2.0,n);const h=sc.children.find(o=>o.isHemisphereLight);h.intensity=lerp(.80,.62,n)*HMK;fill.intensity=lerp(.45,.42,n);for(const m of NM)m.envMapIntensity=m.e0*lerp(1,.24,n);sc.fog.color.lerpColors(FOG,new T3.Color().setRGB(.020,.032,.070),n)}nchSet(n>.5?1:0)}}
 const _np=V3(),_nq=new T3.Quaternion(),_nl=[];let nchT=0;
 function nchTick(dt,h){if(!NCH.on)return;
+ // городские фонари тоже загораются
+ const Q=window.NCHQ;if(Q)for(let k=0,made=0;k<60&&Q.length&&made<6;k++){const i=NCH.qi=((NCH.qi||0)+1)%Q.length,[x,z,q]=Q[i];if((x-h.p.x)**2+(z-h.p.z)**2>16900)continue;Q.splice(i,1);made++;if(!NCH.L.some(l=>Math.hypot(l.x-x,l.z-z)<2)){const l=nchLamp(x,z,false,q);l.halo.visible=l.pool.visible=true}}
  // свет достаётся ближайшим фонарям
  if((nchT-=dt)<0){nchT=.35;_nl.length=0;for(const l of NCH.L){const d=(l.x-h.p.x)**2+(l.z-h.p.z)**2;l.halo.visible=d<14400;l.pool.visible=d<8100;if(d<900){l.d=d;_nl.push(l)}}_nl.sort((a,b)=>a.d-b.d)}
  NCH.pool.forEach((p,i)=>{const l=_nl[i];if(l){p.position.set(l.x,l.y-.15,l.z);p.intensity=13}else p.intensity=0});
