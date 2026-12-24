@@ -105,3 +105,6 @@ let ptT=0;function ptMove(t,dt,h){const s=t.S;for(const g of t.w){const a=PT9.at
 // карта: линия дороги, станции и причалы
 for(const s of PT9.st)GORM.push({n:'Вокзал: '+s.n,x:s.x+C(s.a)*s.sd*13,z:s.z-S(s.a)*s.sd*13,e:'🚉'});for(const s of SHP9.st)GORM.push({n:s.n,x:s.sx+S(s.a)*2,z:s.sz+C(s.a)*2,e:'⚓'});
 {const d0=drawMap;drawMap=function(X,w,cx,cz,rng,big){d0(X,w,cx,cz,rng,big);if(cx>8000)return;const s=w/(rng*2),T=(x,z)=>X.lineTo((x-cx+rng)*s,(z-cz+rng)*s);X.save();X.beginPath();for(const p of PT9.K)T(p[0],p[1]);X.closePath();X.lineWidth=big?4:2.5;X.strokeStyle='#3a2a20';X.stroke();X.lineWidth=big?2:1.2;X.setLineDash([big?6:4,big?6:4]);X.strokeStyle='#ffe9b0';X.stroke();X.beginPath();for(let i=0;i<120;i++){const p=SHC.getPoint(i/120);T(p.x,p.z)}X.closePath();X.setLineDash([2,6]);X.strokeStyle='#ffffffb0';X.stroke();X.restore()}}
+
+// машинист встречает у лестницы большой станции
+{const n=TRN.con,q=PT9.st.slice().sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0];if(n&&q){const ox=n.p.x,oz=n.p.z,x=q.x+C(q.a)*q.sd*19.5+S(q.a)*3,z=q.z-S(q.a)*q.sd*19.5+C(q.a)*3;n.g.position.set(x,HT(x,z),z);n.yaw=n.y0=Math.atan2(C(q.a)*q.sd,-S(q.a)*q.sd);n.g.rotation.y=n.yaw;for(const d of DYN)if(Math.abs(d[0]-ox)<.1&&Math.abs(d[1]-oz)<.1){d[0]=x;d[1]=z}}}
