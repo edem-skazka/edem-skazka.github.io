@@ -18,7 +18,7 @@ function brmMake(){const g=new T3.Group(),bark=std0('#5a361c',.85),bark2=std0('#
  for(let i=0;i<6;i++){const t=new T3.Mesh(new T3.TorusGeometry(.031,.0055,6,20),leather);const c=cu.getPointAt(.36+i*.012);t.position.copy(c);g.add(t)}
  g.traverse(m=>{if(m.isMesh){m.castShadow=!PHONE;m.frustumCulled=false}});g.scale.setScalar(1.1);return g}
 const brmCan=()=>G.st==='play'&&!G.car&&!G.train&&!G.uw&&!G.room&&!HOME.in&&!G.cat&&(!G.fly||G.brm)&&!hero[G.act].path&&!hero[G.act].mt&&!(RD9&&RD9.on);
-function broomOn(){if(!brmCan()||G.brm)return;if(boss||camp){say('nofly',0,'cut');return}if(EV.wr)wolfOff();setRide(0,1);WF.g.visible=false;G.crawl=0;G.brm=1;G.fly=1;G.land=0;BRM9.lead=hero[G.act];const f=hero[G.act^1],h=BRM9.lead;
+function broomOn(){if(!brmCan()||G.brm)return;if(boss){say('nofly',0,'cut');return}BRM9.t0=G.t;if(EV.wr)wolfOff();setRide(0,1);WF.g.visible=false;G.crawl=0;G.brm=1;G.fly=1;G.land=0;K.d=0;BRM9.lead=hero[G.act];const f=hero[G.act^1],h=BRM9.lead;
  for(const k of hero){k.v.set(0,0,0);k.roll=k.atk=0;k.mt=k.path=null;k.on=null;k.swm=0}h.vy=5;h.p.y+=.3;f.p.set(h.p.x-C(h.yaw)*1.5,h.p.y,h.p.z+S(h.yaw)*1.5);f.yaw=h.yaw;
  hero.forEach((k,i)=>{if(!BRM9.m[i]){BRM9.m[i]=brmMake();sc.add(BRM9.m[i])}BRM9.m[i].visible=true});SF.win();burst(h.p.clone().add(V3(0,.8,0)),40,['#ffe58a','#fff','#8fd0ff','#b8a0ff'],5,3,.18);say('',3.5,'q','Полетели на мётлах! Синяя кнопка: вверх, зелёная: вниз');if(!G.f.brm){G.f.brm=1;G.gold+=10;hud()}btns();ui()}
 function broomOff(){if(!G.brm)return;G.brm=0;G.fly=0;G.land=0;for(const m of BRM9.m)m.visible=false;const h=BRM9.lead,f=hero[0]===h?hero[1]:hero[0];
@@ -28,7 +28,7 @@ function broomOff(){if(!G.brm)return;G.brm=0;G.fly=0;G.land=0;for(const m of BRM
 {const r0=ride;ride=function(){if(G.brm){G.land=1;say('land');return}return r0()}}
 {const m0=moveHero;moveHero=function(h,dt,mx,mz,sp,jump){if(!G.brm)return m0(h,dt,mx,mz,sp,jump);const L=BRM9.lead;if(h!==L)return;
  const l=Math.min(1,Math.hypot(mx,mz)),sf=G.land?.35:1,V=(G.tb>0?34:21)*sf;h.v.x+=(mx*V-h.v.x)*Math.min(1,dt*2.1);h.v.z+=(mz*V-h.v.z)*Math.min(1,dt*2.1);
- const oy=h.yaw;if(l>.12)h.yaw=turn(h.yaw,Math.atan2(mx,mz),dt*5);const y=wr(h.yaw-oy)/Math.max(dt,.001),up=K.u?11:K.d?-12:G.land?-9:0;h.vy=(h.vy||0)+(up-(h.vy||0))*Math.min(1,dt*3.8);h.p.x+=h.v.x*dt;h.p.z+=h.v.z*dt;h.p.y+=h.vy*dt;
+ const oy=h.yaw;if(l>.12)h.yaw=turn(h.yaw,Math.atan2(mx,mz),dt*5);const y=wr(h.yaw-oy)/Math.max(dt,.001),up=K.u?11:K.d?-12:G.land?-9:G.t-BRM9.t0<1.6?9:0;h.vy=(h.vy||0)+(up-(h.vy||0))*Math.min(1,dt*3.8);h.p.x+=h.v.x*dt;h.p.z+=h.v.z*dt;h.p.y+=h.vy*dt;
  const q=Math.hypot(h.p.x,h.p.z);if(q>600&&h.p.x<8000){h.p.x*=600/q;h.p.z*=600/q}const g=Math.max(WL,GH(h.p.x,h.p.z,h.p.y+.6)),wa=g<=WL+.02;
  if(h.p.y<g+.25){h.p.y=g+.25;h.vy=Math.max(0,h.vy);if((G.land||K.d)&&!wa&&g>0){h.p.y=g;broomOff();return}if(G.land&&wa){G.land=0;say('nowater');h.vy=3}}
  h.p.y=Math.min(h.p.y,110);h.bank=(h.bank||0)+(clamp(y*-.2,-.6,.6)-(h.bank||0))*Math.min(1,dt*4.5);h.pt=(h.pt||0)+(clamp(-h.vy*.032+l*.12,-.4,.4)-(h.pt||0))*Math.min(1,dt*4);
@@ -42,5 +42,7 @@ const _bv=V3();{const p0=posePeg;posePeg=function(t,fl,sp){if(!G.brm)return p0(t
  h.g.updateWorldMatrix(true,true);if(b.hips){b.hips.getWorldPosition(_bv);h.g.worldToLocal(_bv)}else _bv.set(0,.55,0);m.position.copy(h.g.position);m.quaternion.copy(h.g.quaternion);m.translateY(_bv.y-.085);m.translateZ(.06)})}}
 // кнопка
 {const b=document.createElement('button');b.id='brmB';b.textContent='🧹';b.setAttribute('aria-label','Метла');b.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right));top:27%;width:54px;height:56px;border-radius:50%;border:2px solid #fff8;background:#4a2f7acc;font-size:28px;z-index:6;padding:0;touch-action:none';b.hidden=true;document.body.appendChild(b);
- b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();snd();G.brm?(G.land=1,say('land')):broomOn()};setInterval(()=>{b.hidden=!brmCan();b.textContent=G.brm?'⬇':'🧹'},300);
- addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&G.st==='play')G.brm?(G.land=1,say('land')):broomOn()})}
+ b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();snd();G.brm?brmLand():broomOn()};setInterval(()=>{b.hidden=!brmCan();b.textContent=G.brm?'⬇':'🧹'},300);
+ addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&G.st==='play')G.brm?brmLand():broomOn()})}
+// повторный тычок сразу после взлёта не сажает: дети часто жмут дважды
+function brmLand(){if(G.t-BRM9.t0<2.2)return;G.land=G.land?0:1;if(G.land)say('land')}
