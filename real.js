@@ -53,12 +53,12 @@ function rhPose(m,H,h,i){const B=m.bones,adam=H.name==='adam';
 function rhSlot(i){const h=hero[i],H=i&&PAIR&&PXS?PXS.E:i?AD.A:EV.E;return{h,H}}
 function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c){const m=RH9.c[k].m;if(m)m.root.visible=false}return hid}
  for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m)continue;
-  if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',seated=rhPose(m,H,h,i);
+  if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',res=anFrame(m,H,h,i),seated=res.seated;
   const key=PAIR+i+'_'+G.fit[i]+JSON.stringify((G.f.tint||{})[(i&&PR2?'s':i)+'_'+G.fit[i]]||'');if(m.acc!==H.acc||m.key_!==key){m.acc=H.acc;m.key_=key;rhDress(m,i,H)}
   H.root.updateWorldMatrix(true,true);H.root.matrixWorld.decompose(rhV,rhQ,rhS);const R=m.root,s=rhS.x*RH9.sc;R.quaternion.copy(rhQ);R.scale.setScalar(s);
-  const hp=H.B.hips.getWorldPosition(V3());
-  if(seated){rhOff.set(0,(m.P.hips[1]-(adam&&G.ride?.085:0))*s,0).applyQuaternion(rhQ);R.position.copy(hp).sub(rhOff)}
-  else if(adam){const g=h.p;R.position.set(g.x,g.y,g.z);R.position.y+=Math.abs(S(h.ph||0))*(h.run||0)*.035}
+  if(res.bob!==undefined)anPlace(m,h,res,s);
+  else if(seated){const hp=H.B.hips.getWorldPosition(V3());rhOff.set(0,(m.P.hips[1]-(adam&&G.ride?.085:0))*s,0).applyQuaternion(rhQ);R.position.copy(hp).sub(rhOff)}
+  else if(adam)R.position.copy(h.p);
   else{const bob=H.B.hips.position.y-H.B.hips.o.y;R.position.copy(rhV);R.position.y+=bob*rhS.x}
   R.visible=true;
   H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
