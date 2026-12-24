@@ -1,11 +1,21 @@
 // ---------- Волшебные мётлы: летают все герои ----------
 const BRM9={m:[],b:null,lead:null};
-function brmMake(){const g=new T3.Group(),wood=std0('#6a3f22',.6),straw=std0('#d9a441',.95),band=met('#d8a93a');
- const st=new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([V3(0,.03,.82),V3(0,-.01,.45),V3(0,0,0),V3(0,.0,-.45)]),24,.024,8),wood);g.add(st);
- const kn=new T3.Mesh(new T3.SphereGeometry(.034,10,8),band);kn.position.set(0,.032,.83);g.add(kn);
- const tg=new T3.CylinderGeometry(.004,.011,1,4);tg.translate(0,.5,0);const n=PHONE?70:120,I=new T3.InstancedMesh(tg,straw,n),o=new T3.Object3D(),up=V3(0,1,0);
- for(let i=0;i<n;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/n),d=V3(C(a)*r*.30,S(a)*r*.30,-1).normalize();o.position.set(C(a)*r*.035,S(a)*r*.035,-.45);o.quaternion.setFromUnitVectors(up,d);o.scale.set(1,.34+.16*((i*7)%11)/11,1);o.updateMatrix();I.setMatrixAt(i,o.matrix)}g.add(I);
- for(const[z,r]of[[-.45,.05],[-.52,.065]]){const t=new T3.Mesh(new T3.TorusGeometry(r,.012,8,24),band);t.position.z=z;g.add(t)}
+function brmMake(){const g=new T3.Group(),bark=std0('#5a361c',.85),bark2=std0('#7a4f2a',.8),leather=std0('#3a2214',.7),band=met('#b8862e');
+ let sd=11;const R_=()=>{sd=sd*48271%2147483647;return sd/2147483647};
+ // рукоять из живой ветки: изгибы, кора, сучки
+ const cu=new T3.CatmullRomCurve3([V3(.015,.085,.95),V3(0,.045,.84),V3(-.012,.006,.55),V3(.008,-.012,.25),V3(.002,.004,-.05),V3(-.006,0,-.3),V3(0,0,-.5)]),tg=new T3.TubeGeometry(cu,64,.027,10),p=tg.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){const seg=Math.floor(i/11),t=seg/64,c=cu.getPointAt(Math.min(1,t)),k=1+.16*S(seg*1.7)*S(seg*.53)+(R_()-.5)*.14;p.setXYZ(i,c.x+(p.getX(i)-c.x)*k,c.y+(p.getY(i)-c.y)*k,c.z+(p.getZ(i)-c.z)*k);const v=.75+R_()*.45+(i%11<2?.2:0);col.push(v,v,v)}
+ tg.setAttribute('color',new T3.Float32BufferAttribute(col,3));tg.computeVertexNormals();const wm=bark.clone();wm.vertexColors=true;g.add(new T3.Mesh(tg,wm));
+ for(const[t,a]of[[.22,.6],[.47,2.4],[.68,4.1]]){const c=cu.getPointAt(t),k=new T3.Mesh(new T3.ConeGeometry(.016,.045,7),bark2);k.position.set(c.x+C(a)*.03,c.y+S(a)*.03,c.z);k.rotation.z=a-Math.PI/2;g.add(k)}
+ const tip=new T3.Mesh(new T3.SphereGeometry(.031,12,9),bark2);tip.position.copy(cu.getPointAt(0));tip.scale.set(1,.9,1.3);g.add(tip);
+ // прутья: тонкие, гнутые, разной длины и цвета
+ const twig=new T3.CylinderGeometry(.0016,.0062,1,4,5);twig.translate(0,.5,0);{const q=twig.attributes.position;for(let i=0;i<q.count;i++){const y=q.getY(i);q.setX(i,q.getX(i)+S(y*3.1)*.045*y);q.setZ(i,q.getZ(i)+S(y*7)*.014)}twig.computeVertexNormals()}
+ const n=PHONE?230:380,I=new T3.InstancedMesh(twig,std0('#ffffff',.9),n),o=new T3.Object3D(),up=V3(0,1,0),C_=new T3.Color();
+ for(let i=0;i<n;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/n),d=V3(C(a)*r*.27+(R_()-.5)*.06,S(a)*r*.27+(R_()-.5)*.06-.02,-1).normalize();o.position.set(C(a)*r*.04,S(a)*r*.04,-.42-R_()*.06);o.quaternion.setFromUnitVectors(up,d);o.rotateY(R_()*6.283);o.scale.set(1,.32+R_()*.3+(r<.5?.08:0),1);o.updateMatrix();I.setMatrixAt(i,o.matrix);I.setColorAt(i,C_.set(['#c99a45','#a97a34','#8a5c28','#d8b05c','#6e4a22'][R_()*5|0]))}g.add(I);
+ // оплётка из кожи и бронзовые кольца
+ for(let i=0;i<9;i++){const t=new T3.Mesh(new T3.TorusGeometry(.043+i*.0022,.0075,7,26),leather);t.position.z=-.405-i*.014;t.rotation.set((R_()-.5)*.18,(R_()-.5)*.18,0);g.add(t)}
+ for(const[z,r]of[[-.392,.046],[-.54,.066]]){const t=new T3.Mesh(new T3.TorusGeometry(r,.009,8,28),band);t.position.z=z;g.add(t)}
+ for(let i=0;i<6;i++){const t=new T3.Mesh(new T3.TorusGeometry(.031,.0055,6,20),leather);const c=cu.getPointAt(.36+i*.012);t.position.copy(c);g.add(t)}
  g.traverse(m=>{if(m.isMesh){m.castShadow=!PHONE;m.frustumCulled=false}});g.scale.setScalar(1.1);return g}
 const brmCan=()=>G.st==='play'&&!G.car&&!G.train&&!G.uw&&!G.room&&!HOME.in&&!G.cat&&(!G.fly||G.brm)&&!hero[G.act].path&&!hero[G.act].mt&&!(RD9&&RD9.on);
 function broomOn(){if(!brmCan()||G.brm)return;if(boss||camp){say('nofly',0,'cut');return}if(EV.wr)wolfOff();setRide(0,1);WF.g.visible=false;G.crawl=0;G.brm=1;G.fly=1;G.land=0;BRM9.lead=hero[G.act];const f=hero[G.act^1],h=BRM9.lead;

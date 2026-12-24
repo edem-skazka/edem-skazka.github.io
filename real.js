@@ -70,7 +70,7 @@ function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c)
   R.visible=true;
   H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
  }
- for(const k in RH9.c){const m=RH9.c[k].m;if(m&&!used.has(m))m.root.visible=false}
+ for(const k in RH9.c){const m=RH9.c[k].m;if(m&&!used.has(m)&&!m.ext)m.root.visible=false}
  return hid}
 // перед каждым кадром подменяем фигуры, после кадра возвращаем всё как было
 {const r0=rd.render.bind(rd);let busy=0;rd.render=function(s,c){if(s!==sc||busy)return r0(s,c);busy=1;let hid=[];try{hid=rhFrame()}catch(e){if(!RH9.err){RH9.err=e.message;console.warn('новые герои',e)}}

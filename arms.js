@@ -2,7 +2,7 @@
 WP[0].push('staff');WP[1].push('hammer');WN.staff='Звёздный посох';WN.hammer='Молот-громовик';
 const WEMO={apple:'🍎',bow:'🏹',cannon:'💥',plush:'🐰',bomb:'💣',staff:'⭐',sword:'🗡️',fist:'✊',hammer:'🔨'};
 for(const k of['staff','hammer']){const c=document.createElement('canvas');c.width=c.height=150;const x=c.getContext('2d');x.fillStyle=k==='staff'?'#6a48c8':'#b86a2a';x.fillRect(0,0,150,150);x.font='92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(WEMO[k],75,82);IC[k]=c.toDataURL()}
-const wpOpen=k=>k==='hammer'?(G.f.deeds||0)>=1:k==='staff'?(G.f.deeds||0)>=2:true;
+let wpOpen=k=>k==='hammer'?(G.f.deeds||0)>=1:k==='staff'?(G.f.deeds||0)>=2:true;
 const amM=(c,o={})=>{const m=new T3.MeshStandardMaterial({color:c,roughness:.45,metalness:.1,...o});m.defines={...m.defines,NOSNOW:1};return m};
 function wpMesh(k){const g=new T3.Group(),add=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const q=new T3.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.castShadow=true;g.add(q);return q},wood=amM('#8a5a2c',{roughness:.7}),gold=amM('#e0b040',{metalness:.7,roughness:.3}),steel=amM('#dfe6ee',{metalness:.8,roughness:.22});
  if(k==='sword'){add(new T3.BoxGeometry(.038,.42,.009),steel,0,.27,0);add(new T3.ConeGeometry(.027,.08,4),steel,0,.52,0,0,.785,0);add(new T3.BoxGeometry(.13,.022,.032),gold,0,.055,0);add(new T3.CylinderGeometry(.013,.013,.1,10),wood);add(new T3.SphereGeometry(.022,10,8),gold,0,-.06,0)}
@@ -38,10 +38,10 @@ function armSwing(m,h,i){if(!(h.atk>0))return;const w=G.wp[i];if(w==='bow'||w===
 // ---------- молот и посох ----------
 const BOLT=[];
 {const s0=strike;strike=function(h){const i=h===EV?0:1,w=G.wp[i];if(G.fly&&!i)return s0(h);
- if(w==='hammer'&&i){h.hitDone=1;h.cd=Math.max(h.cd,.75);const q=h.p.clone().add(V3(S(h.yaw)*1.25,0,C(h.yaw)*1.25));q.y=GH(q.x,q.z,h.p.y+.5);SF.boom();G.shake=.4;G.hs=.09;fxRing(q.clone().add(V3(0,.12,0)),3.4,'#8fd8ff',.4);fxRing(q.clone().add(V3(0,.2,0)),2.2,'#fff2a8',.3);burst(q.clone().add(V3(0,.2,0)),30,['#c4954a','#fff','#8fd8ff'],5,5,.18);
+ if(w==='hammer'){h.hitDone=1;h.cd=Math.max(h.cd,.75);const q=h.p.clone().add(V3(S(h.yaw)*1.25,0,C(h.yaw)*1.25));q.y=GH(q.x,q.z,h.p.y+.5);SF.boom();G.shake=.4;G.hs=.09;fxRing(q.clone().add(V3(0,.12,0)),3.4,'#8fd8ff',.4);fxRing(q.clone().add(V3(0,.2,0)),2.2,'#fff2a8',.3);burst(q.clone().add(V3(0,.2,0)),30,['#c4954a','#fff','#8fd8ff'],5,5,.18);
   for(const e of foes)if(!e.dead&&Math.hypot(e.g.position.x-q.x,e.g.position.z-q.z)<3.2+e.r){e.broke=G.t+3;hurtFoe(e,4*HM_(h),V3(e.g.position.x-q.x,0,e.g.position.z-q.z).normalize(),15);if(!e.mb)e.stun=1.5}
   if(boss&&boss.on&&Math.hypot(boss.p.x-q.x,boss.p.z-q.z)<4.5)hurtFoe(boss,4*HM_(h),null);for(const b of BOUL)if(!b.o.off&&Math.hypot(b.x-q.x,b.z-q.z)<b.o[2]+2)breakB(b);return}
- if(w==='staff'&&!i){h.hitDone=1;h.cd=Math.max(h.cd,.45);const p=h.p.clone().add(V3(S(h.yaw)*.6,1.0,C(h.yaw)*.6)),g=new T3.Mesh(new T3.OctahedronGeometry(.13),new T3.MeshBasicMaterial({color:'#fff3b0'}));g.add(halo('#ffd040',1.1,.8));g.position.copy(p);sc.add(g);const e=h.tgt&&!h.tgt.dead?h.tgt:near(h.p,22,h.yaw,0);BOLT.push({g,e,v:V3(S(h.yaw)*13,0,C(h.yaw)*13),l:2,d:2.6*HM_(h)*(h.ai?.45:1)});tone(880,.25,.07,'sine',1900);return}
+ if(w==='staff'){h.hitDone=1;h.cd=Math.max(h.cd,.45);const p=h.p.clone().add(V3(S(h.yaw)*.6,1.0,C(h.yaw)*.6)),g=new T3.Mesh(new T3.OctahedronGeometry(.13),new T3.MeshBasicMaterial({color:'#fff3b0'}));g.add(halo('#ffd040',1.1,.8));g.position.copy(p);sc.add(g);const e=h.tgt&&!h.tgt.dead?h.tgt:near(h.p,22,h.yaw,0);BOLT.push({g,e,v:V3(S(h.yaw)*13,0,C(h.yaw)*13),l:2,d:2.6*HM_(h)*(h.ai?.45:1)});tone(880,.25,.07,'sine',1900);return}
  s0(h)}}
 function boltTick(dt){for(let i=BOLT.length;i--;){const b=BOLT[i];b.l-=dt;if(b.e&&!b.e.dead){const d=tgt(b.e).sub(b.g.position).normalize().multiplyScalar(15);b.v.lerp(d,Math.min(1,dt*7))}b.g.position.addScaledVector(b.v,dt);b.g.rotation.y+=dt*12;b.g.rotation.x+=dt*7;if(Math.random()<.6)burst(b.g.position,1,['#ffe58a','#fff','#ffb0e0'],.5,.2,.09);
  let hit=null;const L=boss&&boss.on?[...foes,boss]:foes;for(const e of L)if(!e.dead&&b.g.position.distanceTo(tgt(e))<e.r+.45){hit=e;break}
