@@ -5,6 +5,13 @@ const RH9={c:{},age:1,sc:.92,
  names:['hips','chest','head','armR','foreR','handR','legR','shinR','footR','armL','foreL','handL','legL','shinL','footL'],
  par:{chest:'hips',head:'chest',armR:'chest',foreR:'armR',handR:'foreR',legR:'hips',shinR:'legR',footR:'shinR',armL:'chest',foreL:'armL',handL:'foreL',legL:'hips',shinL:'legL',footL:'shinL'}};
 const rhOn=()=>!G.f.oldh;
+// платье и жилет не тянутся за поднятой рукой: за рукой идёт только рукав
+function rhNoRib(g,P,k){const p=g.attributes.position,I=g.attributes.skinIndex,W=Uint8Array.from(g.attributes.skinWeight.array),ID=Uint8Array.from(I.array),arm=[[P.armR,P.foreR,P.handR],[P.armL,P.foreL,P.handL]],k_=Math.abs(P.armR[0])/.12,slv=/shirt|collar/.test(k),r0=(slv?.052:.038)*k_,r1=(slv?.085:.062)*k_,isA=b=>(b>=3&&b<=5)||(b>=9&&b<=11);
+ const seg=(x,y,z,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],t=clamp(((x-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz),0,1);return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t,z-a[2]-dz*t)};let n=0;
+ for(let i=0;i<p.count;i++){const o=i*4;let aw=0;for(let j=0;j<4;j++)if(isA(ID[o+j]))aw+=W[o+j];if(!aw)continue;const x=p.getX(i),y=p.getY(i),z=p.getZ(i),A=arm[x*P.armR[0]>0?0:1],d=Math.min(seg(x,y,z,A[0],A[1]),seg(x,y,z,A[1],A[2]));let keep=1-sst(r0,r1,d);if(!slv)keep=0;if(keep>.99)continue;
+  const to=y<P.chest[1]-.04?0:1;let moved=0,slot=-1,low=-1;for(let j=0;j<4;j++){if(isA(ID[o+j])){const c=W[o+j],nw=Math.round(c*keep);moved+=c-nw;W[o+j]=nw;if(low<0||nw<W[o+low])low=j}else if(ID[o+j]===to)slot=j}
+  if(slot<0){for(let j=0;j<4;j++)if(!W[o+j]){slot=j;break}if(slot<0){slot=low;moved+=W[o+slot];W[o+slot]=0}ID[o+slot]=to;W[o+slot]=0}W[o+slot]=Math.min(255,W[o+slot]+moved);n++}
+ g.setAttribute('skinIndex',new T3.BufferAttribute(ID,4));g.setAttribute('skinWeight',new T3.BufferAttribute(W,4,true));return n}
 async function rhLoad(nm,age){const key=nm+(age>1?age:''),q='';
  const[J,B,map]=await Promise.all([fetch('r/'+key+'.json'+q).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('r/'+key+'.bin'+q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T3.TextureLoader().loadAsync('r/'+key+'_skin.jpg'+q)]);
  map.colorSpace=T3.SRGBColorSpace;map.anisotropy=8;
@@ -17,7 +24,7 @@ async function rhLoad(nm,age){const key=nm+(age>1?age:''),q='';
   g.setIndex(new T3.BufferAttribute(new(e.i32?Uint32Array:Uint16Array)(B,e.ix,e.i),1));
   const mat=M[k]||new T3.MeshStandardMaterial({color:'#888',side:2});mat.defines={...mat.defines,NOSNOW:1};let m;
   if(k==='eyeL'||k==='eyeR'){m=new T3.Mesh(g,mat);const c=J._.eyes[k==='eyeL'?0:1];m.position.set(c[0]-P.head[0],c[1]-P.head[1],c[2]-P.head[2]);bones.head.add(m)}
-  else{g.setAttribute('skinIndex',at(Uint8Array,e.si,4));g.setAttribute('skinWeight',at(Uint8Array,e.sw,4,true));m=new T3.SkinnedMesh(g,mat);root.add(m);m.bind(sk,new T3.Matrix4());m.frustumCulled=false;m.castShadow=!/hair|lash|brow|metal|sole/.test(k)||(k==='hair'&&!PHONE);m.receiveShadow=true}
+  else{g.setAttribute('skinIndex',at(Uint8Array,e.si,4));g.setAttribute('skinWeight',at(Uint8Array,e.sw,4,true));if(!/^(skin|hand|hair|lash|brow)$/.test(k)&&!G.f.noRib)rhNoRib(g,P,k);m=new T3.SkinnedMesh(g,mat);root.add(m);m.bind(sk,new T3.Matrix4());m.frustumCulled=false;m.castShadow=!/hair|lash|brow|metal|sole/.test(k)||(k==='hair'&&!PHONE);m.receiveShadow=true}
   m.name=k;if(!/skin|hand|hair|lash|brow|eye|shirt|collar|metal|leather|strap|pouch|sole|red|sash/.test(k)){m.geometry.computeBoundingBox();cloth[k]={mat,o:mat.color.clone(),y:(m.geometry.boundingBox.min.y+m.geometry.boundingBox.max.y)/2}}}
  return{key,nm,age,root,bones,P,cloth,wiz:null,acc:null,held:[]}}
 // модель для персонажа: пока грузится, виден прежний
