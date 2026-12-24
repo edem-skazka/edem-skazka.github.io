@@ -11,4 +11,4 @@ function rzMat(m){if(!m||RZ9.done.has(m))return;RZ9.done.add(m);if(!m.isMeshStan
 function rzOne(o){if(RZ9.done.has(o))return;RZ9.done.add(o);if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const m=o.material;if(Array.isArray(m))return;rzMat(m);
  const g=o.geometry,p=g&&g.parameters;if(g&&g.type==='BoxGeometry'&&p&&p.widthSegments===1&&p.heightSegments===1&&!m.map){const d=[p.width,p.height,p.depth];if(Math.min(...d)>.05&&Math.max(...d)<6){o.geometry=rzBox(...d);RZ9.n++}}}
 function rzTick(dt){RZ9.t-=dt;if(!RZ9.q.length){if(RZ9.t>0)return;RZ9.t=4;sc.traverse(o=>{if(o.isMesh&&!RZ9.done.has(o))RZ9.q.push(o)})}for(let i=PHONE?40:120;i-->0&&RZ9.q.length;)rzOne(RZ9.q.pop())}
-{const w0=worldTick;worldTick=function(dt){w0.apply(this,arguments);try{rzTick(dt)}catch(e){RZ9.er=String(e.stack||e)}}}
+{const w0=worldTick;worldTick=function(dt){w0.apply(this,arguments);try{if(!window.ETV)rzTick(dt)}catch(e){RZ9.er=String(e.stack||e)}}}

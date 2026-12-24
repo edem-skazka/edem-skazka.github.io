@@ -92,4 +92,4 @@ function prTick(t,f){if(!PRD.lf)prInit();const dt=PRD.t<0?.033:Math.min(.08,Math
  const U=PRD.pf.u;U.uC.value.set(f.x,HT(f.x,f.z),f.z);U.uD.value.x+=PRD.wx*PRD.ws*(1+PRD.gust*1.6)*dt;U.uD.value.y+=PRD.wz*PRD.ws*(1+PRD.gust*1.6)*dt;U.uA.value=se===0?1:.7*(1-NGT);U.uH.value=rd.domElement.height;
  PRD.dw.P.material.uniforms.uA.value=NGT>.3?.55:se===0?1:.8;PRD.dw.P.material.uniforms.uH.value=rd.domElement.height;
  prMistTick(dt,t,f);prSources(dt,f);prPuffTick(dt)}
-{const w0=worldTick;worldTick=function(t,f){w0(t,f);try{prTick(t,f)}catch(e){if(!PRD.er){PRD.er=String(e.stack||e);console.warn('природа',e)}}}}
+{const w0=worldTick;worldTick=function(t,f){w0(t,f);try{if(!window.ETV)prTick(t,f)}catch(e){if(!PRD.er){PRD.er=String(e.stack||e);console.warn('природа',e)}}}}

@@ -24,7 +24,7 @@ function uyCat(R,L){const s=uySpot(R,.3,[[.9,.5],[-.9,.5],[1.4,1.5],[-1.5,1.6],[
  const cat=build('cat').root,w=new T3.Group();w.add(cat);const bb=new T3.Box3().setFromObject(w),sz=bb.getSize(new T3.Vector3()),k=.46/Math.max(sz.x,sz.y,sz.z);w.scale.setScalar(k);w.position.y=.09-bb.min.y*k;g.add(cush,bed,w);g.rotation.y=R.X.a+.7;R.g.add(g);
  const z=halo('#fff8e0',.09,.0);g.add(z);L.push(t=>{const b=1+S(t*2.1)*.035;w.scale.set(k*b,k*(2-b),k*b);w.rotation.y=S(t*.23)*.25})}
 function uyDust(R,L){const N=60,a=new Float32Array(N*3),b=[];for(let i=0;i<N;i++)b.push([rnd(-R.w/2+.4,R.w/2-.4),rnd(.4,2.4),rnd(-R.d/2+.4,R.d/2-.4),rnd(6)]);const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(a,3));const P=new T3.Points(g,new T3.PointsMaterial({color:'#fff0c0',size:.018,transparent:true,opacity:.6,depthWrite:false}));P.frustumCulled=false;R.g.add(P);L.push(t=>{for(let i=0;i<N;i++){const q=b[i],p=R.wp(q[0]+S(t*.21+q[3])*.25,q[2]+C(t*.17+q[3])*.25);a[i*3]=p[0];a[i*3+1]=RY0+q[1]+S(t*.33+q[3]*2)*.18;a[i*3+2]=p[1]}g.attributes.position.needsUpdate=true})}
-{const m0=mkRoom;mkRoom=function(X){const R=m0.apply(this,arguments);try{const L=[];
+{const m0=mkRoom;mkRoom=function(X){const R=m0.apply(this,arguments);if(window.ETV)return R;try{const L=[];
  const sm=new T3.MeshBasicMaterial({map:uyTex(),transparent:true,opacity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  for(const k of R.K){if(k.hx>3||k.hz>3)continue;const q=new T3.Mesh(new T3.PlaneGeometry(k.hx*2.9,k.hz*2.9),sm);q.rotation.order='YXZ';q.rotation.set(-Math.PI/2,k.a,0);q.position.set(k.x,RY0+.022,k.z);q.renderOrder=1;R.g.add(q)}
  if(R.home||X.sd%2===0)uyCat(R,L);if(R.home||X.sd%3===0)uyFish(R,L);uyDust(R,L);

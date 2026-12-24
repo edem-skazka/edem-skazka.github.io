@@ -46,4 +46,4 @@ function rbTick(dt){if(G.st!=='play'||!G.act&&G.act!==0)return;RB9.t+=dt;const h
  if(key!==RB9.at){const cx=key==='eden'?P.vil[0]:t.x,cz=key==='eden'?P.vil[1]:t.z;if(Math.hypot(h.x-cx,h.z-cz)<160){RB9.at=key;rbBuild(cx,cz)}}
  if(RB9.todo&&RB9.todo.length){const[i,[x,z]]=RB9.todo.shift(),G0=new T3.Group();G0.position.set(x,HT(x,z),z);sc.add(G0);const c=RBF[i](G0,x,z);c.g=G0;c.x=x;c.z=z;c.t=i*5;RB9.c.push(c)}
  const V_=PHONE?48:80;for(const c of RB9.c){const d=Math.hypot(c.x-h.x,c.z-h.z);c.g.visible=d<V_;if(!c.g.visible)continue;c.t+=dt;c.step(c.t,dt);for(const w of c.w){w.ph+=dt*(w.run?7:0);folkPose(w.b,G.t+w.f,w.run,w.ph,w.mode,w.f)}}}
-{const w0=worldTick;worldTick=function(dt){w0.apply(this,arguments);try{rbTick(dt)}catch(e){RB9.er=String(e.stack||e)}}}
+{const w0=worldTick;worldTick=function(dt){w0.apply(this,arguments);try{if(!window.ETV)rbTick(dt)}catch(e){RB9.er=String(e.stack||e)}}}
