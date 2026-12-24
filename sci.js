@@ -73,7 +73,7 @@ function scDo(a,q){if(!a||typeof a!=='object')return 0;const s=scS(),why=scT(a.w
  else if(a.type==='season')return 0;else if(0){const k=0;}
  else if(0){const k=clamp(a.v|0,0,3);if(k===SE.k)return 0;setSeason(k,1);t=['Включил весну.','Включил лето.','Включил осень.','Включил зиму.'][k];e=['🌸','🌻','🍂','⛄'][k]}
  else if(a.type==='move'){const M={lean:[0,1.6],bob:[.4,1.6],arm:[.6,1.5],soft:[.5,1.6]},k=a.k;if(!M[k])return 0;const v=Math.round(clamp(+a.v,...M[k])*100)/100;if(!isFinite(v)||(s.mv[k]??1)===v)return 0;s.mv[k]=v;t={lean:v>1?'Герои сильнее наклоняются на поворотах.':'Герои держатся прямее.',bob:v>1?'Походка стала пружинистее.':'Походка стала плавнее.',arm:v>1?'Руки двигаются свободнее.':'Руки двигаются спокойнее.',soft:v>1?'Приземления стали мягче.':'Приземления стали твёрже.'}[k];e='🏃';u=k}
- else if(a.type==='gfx'){if(GLV>1)return 0;const up=a.v>0;if(up){if(QC>=(TCH?2:1.6))return 0;QC=Math.min(TCH?2:1.6,QC+.2);PR=Math.min(QC,PR+.1);t='Картинка стала чётче: игра работает плавно, можно добавить красоты.'}else{if(PR<=1)return 0;QC=PR=Math.max(1,PR-.15);t='Облегчил картинку, чтобы игра шла плавнее.'}e='🎨'}
+ else if(a.type==='gfx'){if(GLV>1)return 0;const up=a.v>0;if(up){return 0;QC=Math.min(TCH?2:1.6,QC+.2);PR=Math.min(QC,PR+.1);t='Картинка стала чётче: игра работает плавно, можно добавить красоты.'}else{if(PR<=1)return 0;QC=PR=Math.max(1,PR-.15);t='Облегчил картинку, чтобы игра шла плавнее.'}e='🎨'}
  else return 0;
  if(!t)return 0;if(why)t+=' '+why;scLog(e,t,a.type,u);if(!q){scSay((a.big?'':'Создатель: ')+t,6);SF.win()}return 1}
 function scDrop(o){sc.remove(o.e.g);for(const s of o.e.S)s.off=1;for(const h of o.st)sc.remove(h);SCI.loc.splice(SCI.loc.indexOf(o),1);WG.dirty=1;WG.f=0}

@@ -1,6 +1,8 @@
 // ---------- Модели, материалы, позы ----------
 const T3=THREE,V3=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z),TCH=matchMedia('(pointer:coarse)').matches,GLV=window.EGL||0,HQ=(()=>{try{const v=localStorage.edemHQ;return !GLV&&(v==='1'||v!=='0'&&!TCH&&!!window.EGS)}catch(e){return false}})(),PHONE=TCH||!HQ,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // ---------- Если телефон закрыл игру посреди прогулки (кончилась память), в следующий раз она открывается облегчённой ----------
+// сглаживание бликов: мелкий рельеф вдали не искрит, слишком яркие точки приглушены
+{const K=T3.ShaderChunk;K.lights_physical_fragment=K.lights_physical_fragment.replace('max( abs( dFdx( nonPerturbedNormal ) ), abs( dFdy( nonPerturbedNormal ) ) );','max( abs( dFdx( normal ) ), abs( dFdy( normal ) ) )*1.4;');K.opaque_fragment=K.opaque_fragment.replace('gl_FragColor = vec4( outgoingLight','{float lm_=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(lm_>2.2)outgoingLight*=(2.2+(lm_-2.2)*.25)/lm_;}\ngl_FragColor = vec4( outgoingLight')}
 const LITE=(()=>{try{const t=+localStorage.edemLv||0;if(t){localStorage.removeItem('edemLv');if(TCH&&Date.now()-t<9e5)localStorage.edemMc=(+localStorage.edemMc||0)+1}return TCH&&(+localStorage.edemMc||0)>0?1:0}catch(e){return 0}})();
 // ---------- Положение пересчитывается только у того, что сдвинулось; невидимое пропускается ----------
 {const P=T3.Object3D.prototype,ad=P.add;P.add=function(o){if(arguments.length===1&&o&&o.isObject3D)o.matrixWorldNeedsUpdate=true;else for(const q of arguments)if(q&&q.isObject3D)q.matrixWorldNeedsUpdate=true;return ad.apply(this,arguments)};
