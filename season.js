@@ -1,6 +1,6 @@
 // ---------- Времена года, погода, Новый год. Ночи нет: всегда светло ----------
 const SEN=['Весна','Лето','Осень','Зима'],SE={k:1,t:0,v:[0,0,0],L:420,first:1},WE={k:'clear',t:60,ov:0,pr:0,fo:0,wet:0,rb:0};
-nightK=()=>0;
+nightK=()=>G.f.night?1:0;
 const seNow=()=>{const m=new Date().getMonth();return m<2||m>10?3:m<5?0:m<8?1:2};
 function noSnow(o){o.traverse(q=>{for(const m of[].concat(q.material||[]))if(m.isMeshStandardMaterial&&!(m.defines&&m.defines.NOSNOW)){m.defines={...m.defines,NOSNOW:1};m.needsUpdate=true}})}
 for(const c of sc.children){let sk=0;c.traverse(q=>{if(q.isSkinnedMesh)sk=1});if(sk)noSnow(c)}
