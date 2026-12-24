@@ -6,7 +6,12 @@ function askNew(no){let p=$('nz');p&&p.remove();p=document.createElement('div');
 {const s=document.createElement('style');s.textContent='#nz{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#0a1c50cc;padding:16px}#nz>div{max-width:520px;max-height:94vh;overflow:auto;background:#fff;color:#14225a;border-radius:26px;padding:20px 22px;text-align:center}#nz h2{margin:0 0 6px;font:800 26px/1.15 Unbounded,Nunito,sans-serif}#nz p{margin:0 0 14px;font-size:17px;font-weight:700}#nz .go{margin:4px;min-height:52px}.nw{display:grid;gap:8px}.nw button{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:7px 14px;background:#e6efff;color:#14225a;font:800 16px/1.2 Nunito,sans-serif;min-height:50px;cursor:pointer}.nw i{font-style:normal;font-size:28px;flex:none;width:38px;text-align:center}.nw span{display:block;font-weight:700;font-size:14px;opacity:.75}.pkc.wide{width:calc(25% - 11px);max-width:300px;min-width:0}@media(orientation:portrait){.pkc.wide{width:calc(50% - 8px);max-width:none;padding:8px 8px 12px}.pkg:has(.wide){align-content:center}}#ti .bt.m{flex-wrap:wrap;max-width:min(560px,60vw)}#ti .bt.m .go{font-size:18px;padding:10px 20px;min-height:50px}';document.head.append(s)}
 const heroMenu=()=>pick(o=>{setPick(o);G.st='play';ui();applyPick();save()},()=>{G.st='play';ui()});
 const goSee=(x,z,yaw,t)=>{if(ST.on)stEnd();if(TUT.on)return say('',4,'q','Сначала закончим обучение');if(G.room||HOME.in||G.uw||G.car||G.train||G.fly)return say('',4,'q','Сначала выйдите наружу и сойдите с транспорта');place(x,z);if(yaw!==undefined){hero[G.act].yaw=yaw;G.yaw=yaw+Math.PI;G.free=3}say('',5,'q',t)};
-const NEWS=[['🏡','Наш дом','Палатка вырастает в домик, а потом в усадьбу с башнями',()=>{const p=dmW(3.2,12);goSee(p[0],p[1],DM9.a+Math.PI,'Подойдите к табличке «Наш дом» и нажмите кнопку')}],
+const NEWS=[['🏠','Свой дом из деталей','Стены, крыши, мебель, двор: на суше, на море и на дне. Друзья приходят в гости',()=>lifeP()],
+ ['🧺','Собирать, копать, рыбачить, готовить','Глина, лён, ягоды и грибы лежат вокруг, рецепты на «Кухне»',()=>byCook()],
+ ['🐾','Приручить зверя','Угостите его тем, что он любит, и он пойдёт за вами',()=>pzP()],
+ ['⭐','Развивать города','Приносите материалы, и появится постройка с вашим именем',()=>grP()],
+ ['🐍','Город в замке Змея','Дома, лавки и пленники внутри. Катапульта рушит всё',()=>goSee(KP.x+2,KP.z+34,Math.PI,'Впереди замок Змея')],
+ ['🏡','Наш дом','Палатка вырастает в домик, а потом в усадьбу с башнями',()=>{const p=dmW(3.2,12);goSee(p[0],p[1],DM9.a+Math.PI,'Подойдите к табличке «Наш дом» и нажмите кнопку')}],
  ['🚂','Поезд через все города','Десять станций на каменных арках, пассажирский и грузовой поезда',()=>{const q=PT9.st[0];goSee(q.x+C(q.a)*q.sd*21,q.z-S(q.a)*q.sd*21,Math.atan2(-C(q.a)*q.sd,S(q.a)*q.sd),'Поднимитесь по лестнице и ждите поезд')}],
  ['⛴️','Морской трамвай','Корабль вокруг Эдема: семь пристаней и острова',()=>{const q=SHP9.st[0];goSee(q.x+S(q.a)*(q.r+3),q.z+C(q.a)*(q.r+3),q.a+Math.PI,'Идите по причалу, корабль скоро придёт')}],
  ['🤿','Подводный мир','Погружение прямо к Жемчужному замку',()=>dive()],
@@ -16,7 +21,7 @@ const NEWS=[['🏡','Наш дом','Палатка вырастает в дом
  ['🌳','Древо жизни и дары','Огромное Древо, большой Змей и одиннадцать даров',()=>gfP()],
  ['❄️','Ледяная пушка','Победите Олю и получите её: замораживает врагов и воду',()=>{if(iceHas()){G.act&&swap();equip(9)}else{track('olya');say('',4,'q','Стрелка ведёт к замку Оли')}}],
  ['🗺️','Большая карта','Приближайте пальцами, нажмите на место и окажетесь там',()=>bigMap(true)],
- ['🦉','Создатель ведёт мир','Облетает города, придумывает задания и новые места',()=>sciP()],
+ ['🦉','Создатель','Больше не строит: даёт замыслы и советы, благословляет дома',()=>sciP()],
  ['🏰','Подводное королевство','Замки, город, крепость, шесть историй и подводная лодка',()=>{if(G.uw){G.trk='mr_crown';return}dive();setTimeout(()=>{G.trk='mr_crown';say('',5,'q','Плывите к пузырькам: быстрое течение несёт к замкам и городам!')},2600)}],
  ['🎯','Прицел для яблок, бомб и катапульты','Держите кнопку, цельтесь и отпустите',()=>{G.act&&swap();G.wp[0]='apple';btns();say('',4,'q','Держите кнопку удара и ведите прицел')}],
  ['👭','Играть вместе','Общие враги, задания, дары и постройки',()=>vmMenu()],
