@@ -72,3 +72,4 @@ let gHeal=0;
   gFollow(dt,EV);
   if(k==='eva'&&(gHeal+=dt)>12){gHeal=0;if(G.hp<G.mx&&G.st==='play'){G.hp++;hud();burst(EV.p.clone().add(V3(0,1.2,0)),18,['#8affb0','#fff'],1.6,1.5,.13)}}
   if(k==='agnesha')G.jb=Math.max(G.jb||0,G.t+1)}catch(e){if(!GR5.er){GR5.er=String(e.stack||e);console.warn('герои',e)}}}}
+vmWho=()=>me();

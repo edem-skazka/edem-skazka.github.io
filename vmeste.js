@@ -2,7 +2,7 @@
 const VMV=1,VMP=['🐱','🐶','🦊','🐻','🐸','🐰','🦁','🐧','🍎','🍓','🍌','🥕','⭐','🌙','☀️','🌈','🚗','⛵','🎈','🏠'],VMN={eva:['Ева','p_eva.jpg'],adam:['Адам','p_adam.jpg'],agnesha:['Агнеша','agn.jpg'],paulina:['Паулина','pau.jpg'],arina:['Арина','ari.jpg']},VMC=['#ff5aa0','#3aa0ff','#ffb020','#4ac86a'];
 const VM9={on:0,ok:0,host:0,id:'',code:[],L:[],P:new Map(),ws:[],n:0,seen:new Set(),key:null,top:'',ask:null,t0:0,em:null,nx:0,hb:0};
 try{VM9.id=sessionStorage.edemVid||(sessionStorage.edemVid=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(e){VM9.id=Math.random().toString(16).slice(2,14)}
-const vmWho=()=>AGM==='agn'?'agnesha':AGM==='ag'?(G.act?'agnesha':'eva'):PAIR==='sis'?(G.act?'arina':'paulina'):G.act?'adam':'eva';
+let vmWho=()=>AGM==='agn'?'agnesha':AGM==='ag'?(G.act?'agnesha':'eva'):PAIR==='sis'?(G.act?'arina':'paulina'):G.act?'adam':'eva';
 // --- посредник: общая почта, письма в ней зашифрованы кодом ---
 const VMB=window.VMTEST?['test']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://public.cloud.shiftr.io:443/mqtt','pj'];
 function mqOpen(url,topic,cb,X){const T=new TextEncoder(),q={ok:0,dead:0},len=n=>{const a=[];do{let b=n%128;n=n/128|0;if(n)b|=128;a.push(b)}while(n);return a},str=s=>{const b=T.encode(s);return[b.length>>8,b.length&255,...b]},pk=(h,b)=>new Uint8Array([h,...len(b.length),...b]);
