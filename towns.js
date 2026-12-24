@@ -1,3 +1,5 @@
+// корабль ставим только на глубокую воду, подальше от берега
+const SHIPS9=[];function shipDeep(x0,z0,a){const ok=(x,z)=>{if(SHIPS9.some(p=>Math.hypot(p[0]-x,p[1]-z)<22))return 0;for(let d=-11;d<=11;d+=2.75)for(let w=-5;w<=5;w+=2.5)if(HT(x+S(a)*d+C(a)*w,z+C(a)*d-S(a)*w)>WL-1.1)return 0;return 1};for(let r=0;r<160;r+=3)for(let i=0;i<28;i++){const q=i/28*6.283,x=x0+S(q)*r,z=z0+C(q)*r;if(ok(x,z)){SHIPS9.push([x,z]);return[x,z]}}return[x0,z0]}
 // ---------- Города и деревни большой земли ----------
 const TGM=(()=>{const f=g=>{g=g.index?g.toNonIndexed():g;return{p:g.attributes.position.array,n:g.attributes.normal.array,c:g.attributes.position.count,u:g.attributes.uv&&g.attributes.uv.array}};
  const tri=()=>{const s=new T3.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new T3.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g},hip=()=>mkG([-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5,-.18,1,0,.18,1,0],null,null,null,[0,4,5,0,5,1,1,5,2,2,5,4,2,4,3,3,4,0,0,1,2,0,2,3]).toNonIndexed(),nn=g=>{g.computeVertexNormals();return g};
@@ -50,7 +52,7 @@ Object.assign(TBL_,{
   // маяк, причал, корабли
   const lx=62,lz=78;use(lx,lz,9);b.fr(lx,lz);b.p('W','cyl','#a89a84',0,.6,0,11,2.4,11);for(let i=0;i<6;i++)b.p('W','cyl',i%2?'#b8412e':'#f0e8d8',0,3+i*3.6,0,6.4-i*.55,3.62,6.4-i*.55);b.p('M','cyl','#2f2c2a',0,23.2,0,5,.4,5);b.p('E','cyl','#fff0b0',0,24.8,0,2.2,2.8,2.2);b.p('S','dome','#a83a2a',0,26.2,0,3.4,3.2,3.4);b.so(0,0,3.2,3.2,23.4,26,0,{t:1,r:3});b.so(0,0,5.5,5.5,1.8,3,0,{t:1,r:5.5});t.lh=[b.X,b.y+24.8,b.Z];yield;
   for(const px of[-14,18,46]){for(let i=0;i<13;i++){b.fr(px,82+i*4,0,1.1);b.p('M','box',i%2?'#8a6a48':'#7c5e3e',0,.1,0,4.6,.22,3.96);for(const s of[-2,2]){b.p('M','cy8','#5a4330',s,-1.6,0,.34,4.4,.34);if(i%3===0)b.p('M','cy8','#5a4330',s,.8,0,.22,1.2,.22)}b.so(0,0,2.3,2,.21,.5)}use(px,86,5)}yield;
-  for(const[sx,sz,sa,sc]of[[-4,122,.1,0],[34,130,3.0,1],[66,114,1.3,2]]){b.fr(sx,sz,sa,WL-.2);PRP.ship(b,sc);b.so(0,0,2.2,9,1.8,3);yield}},
+  for(const[x0,z0,sa,sc]of[[-4,122,.1,0],[34,130,3.0,1],[66,114,1.3,2]]){const[sx,sz]=shipDeep(x0,z0,sa);b.fr(sx,sz,sa,WL-.2);PRP.ship(b,sc);b.so(0,0,2.2,9,1.8,3);yield}},
  *sunv(t,b,r,use,hit,rd_){t.sq=13;for(let i=0;i<5;i++){const a=r(6.28),x=S(a)*r(14,40),z=C(a)*r(14,40);if(rd_(x,z)<3||hit(x,z,3))continue;use(x,z,3);b.fr(x,z,r(6));for(let k=-3;k<=3;k++)b.p('M','box','#4a7a8a',0,.55,k*.55,1.5*Math.sqrt(1-(k/3.6)**2),.7,.58);b.p('M','box','#d8c8a8',0,.92,0,1.3,.06,3)}yield},
  *kin(t,b,r,use,hit,rd_){t.sq=26;const R_=t.R-10,N=40;for(let i=0;i<N;i++){const a=(i+.5)/N*6.283,x=S(a)*R_,z=C(a)*R_;if(rd_(x,z)<7){for(const s of[-1,1]){const q=a+s*.115,X=S(q)*R_,Z=C(q)*R_;if(!hit(X,Z,2)&&rd_(X,Z)>2.6){use(X,Z,3.4);PRP.tower(b,X,Z,2.8,10,'#a29a8c','#4a525a','#8a2f2a')}}continue}PRP.wall(b,x,z,a,R_*6.283/N+.4,6.2,'#a29a8c');use(x,z,5.6);if(i%5===0){PRP.tower(b,x,z,3,11,'#a29a8c','#4a525a',i%10?'#2f4a7a':'#8a2f2a')}if(i%8===0)yield}
   // цитадель
