@@ -17,10 +17,13 @@ function zvrMats(v=0){if(ZVR.M[v])return ZVR.M[v];
   snshell:T(snl,2.6,{roughness:.25,clearcoat:.9}),slug:T(slg,3,{roughness:.3,clearcoat:.8}),
   liz:T(liz,3,{roughness:.45,clearcoat:.4}),lizb:P_('#d8d088',{roughness:.6}),crest:P_('#c8782c',{roughness:.5}),
   wblack:P_('#1a1410',{roughness:.4,clearcoat:.4}),wyellow:P_('#f0b018',{roughness:.35,clearcoat:.5}),wwing:P_('#cfe4f0',{roughness:.1,transparent:true,opacity:.5,clearcoat:1,iridescence:1}),
-  mfur:T(mf,3.5,{roughness:1}),mfur2:P_('#e0c8a0',{roughness:.9}),mwing:T(mf,2.2,{roughness:.8}),mwing2:P_('#c87838',{roughness:.8}),mspot:P_('#f0d880',{roughness:.7})};
+  mfur:T(mf,3.5,{roughness:1}),mfur2:P_('#e0c8a0',{roughness:.9}),mwing:T(mf,2.2,{roughness:.8}),mwing2:P_('#c87838',{roughness:.8}),mspot:P_('#f0d880',{roughness:.7}),
+  moss:T(sp('moss','#48701e',['#2a4a10','#6a9828','#88b838','#324c14'],3200,2,7),2.4,{roughness:1}),moss2:P_('#5c8a24',{roughness:1}),moss3:P_('#94bc3c',{roughness:1}),root:P_('#5a3c1e',{roughness:.9}),leafg:P_('#4c9428',{roughness:.6}),petal:P_('#f8f0f4',{roughness:.7}),mcap:P_('#c83c1c',{roughness:.4,clearcoat:.6}),stem2:P_('#e8dcc0',{roughness:.8}),cheek:P_('#d8705a',{roughness:.6}),
+  racc:T(sp('racc','#7a726c',['#46403c','#a49c94','#5c544e','#c4bcb0'],3200,1,4),3.4,{roughness:.95}),raccd:P_('#2a2422',{roughness:.8}),raccw:P_('#e4ded4',{roughness:.9}),whisk:P_('#f4f0e8',{roughness:.5})};
  if(v){const c=new T3.Color(ZVT[v]);for(const k in M)if(!ZVK[k])M[k].color.multiply(c)}return ZVR.M[v]=M}
 const ZV2={boar:1,frog:1,snail:1,lizard:1,wasp_body:1,wasp_wl:1,wasp_wr:1,moth_body:1,moth_wl:1,moth_wr:1};
-function zvrAdd(name,parent,v=0){const g=new T3.Group();parent.add(g);txLoad(ZV2[name]?'zveri2':'zveri').then(R=>{const M=zvrMats(v);for(const{m,g:G_}of R.parts[name]){const o=new T3.Mesh(G_,M[m]||M.skin);o.castShadow=!PHONE;noSnow(o);g.add(o);ZVR.n++}}).catch(e=>{ZVR.er=String(e)});return g}
+const ZV3={mossy:1,racc_body:1,racc_head:1,racc_arm:1,racc_leg:1,golem_moss:1,golem_hmoss:1};
+function zvrAdd(name,parent,v=0){const g=new T3.Group();parent.add(g);txLoad(ZV3[name]?'zveri3':ZV2[name]?'zveri2':'zveri').then(R=>{const M=zvrMats(v);for(const{m,g:G_}of R.parts[name]){const o=new T3.Mesh(G_,M[m]||M.skin);o.castShadow=!PHONE;noSnow(o);g.add(o);ZVR.n++}}).catch(e=>{ZVR.er=String(e)});return g}
 // облик выбирается так, чтобы рядом не было двух одинаковых
 function zvrPick(L){const n=k=>foes.reduce((s,f)=>s+(f.look===k&&!(f.hp<=0)?1:0),0)*10+(ZVR.seen[k]||0);let best=null,bn=1e9;for(const k of L){const q=n(k)+Math.random()*.9;if(q<bn){bn=q;best=k}}ZVR.seen[best]=(ZVR.seen[best]||0)+1;return best}
 ZVR.seen={};const ZVW={beetle:1.05,thorn:1.15,boar:1.15,frog:1.2,snail:1.15,lizard:1.25},ZVV=()=>Math.random()*3|0;
@@ -30,6 +33,11 @@ MKB.bat=(e,b)=>{const look=e.k==='bat'?zvrPick(['bat','wasp','moth']):'bat',v=ZV
  else{const h=GR_(b);h.scale.setScalar(1.45);zvrAdd(look+'_body',h,v);const wg=s=>{const o=GR_(h,s*.06,.07,0);zvrAdd(look+(s>0?'_wl':'_wr'),o,v);return o};e.wr=wg(-1);e.wl=wg(1)}};
 MKB.crab=(e,b)=>{const v=ZVV();zvrAdd('crab_body',b,v);e.legs=[];for(const s of[-1,1]){for(let i=0;i<3;i++){const o=GR_(b,s*.38,.28,.12-i*.18);o.rotation.y=s*(-.25+i*.3);const l=GR_(o);zvrAdd(s>0?'crab_lgL':'crab_lgR',l,v);e.legs.push(l)}
  const c=GR_(b,s*.38,.33,.24);zvrAdd(s>0?'crab_arL':'crab_arR',c,v);const k=GR_(c,s*.06,.02,.34);zvrAdd('crab_hand',k,v);const u=GR_(k,0,.04,.11);zvrAdd('crab_up',u,v);zvrAdd('crab_dn',GR_(k,0,-.05,.11),v);e[s<0?'cR':'cL']=c;e[s<0?'uR':'uL']=u}};
+// вместо слизня — моховик, вместо бесёнка — енот, великан зарос мхом, рыцарь — настоящий жук в шлеме
+MKB.slime=(e,b,k)=>{const j=e.jl=GR_(b);zvrAdd('mossy',j,k?2:ZVV())};
+MKB.imp=(e,b)=>{const v=ZVV(),t=e.tor=GR_(b,0,.36,0);zvrAdd('racc_body',t,v);const h=e.hd=GR_(t,0,.42,.03);zvrAdd('racc_head',h,v);for(const s of[-1,1]){const a=GR_(t,s*.17,.22,0),q=zvrAdd('racc_arm',a,v);q.scale.x=s;e[s<0?'aR':'aL']=a;const l=GR_(b,s*.085,.28,0);zvrAdd('racc_leg',l,v);e[s<0?'lR':'lL']=l}};
+{const g0=MKB.golem;MKB.golem=(e,b,ice)=>{g0(e,b,ice);if(!ice){zvrAdd('golem_moss',e.tor);zvrAdd('golem_hmoss',e.hd)}}}
+{const s0=mkShape;mkShape=function(k,e){s0(k,e);if(k==='bknight'){const b=e.body,h=b.children.find(c=>Math.abs(c.position.y-.30)<.001&&Math.abs(c.position.z-.22)<.001);if(h){for(const c of b.children.slice(0,b.children.indexOf(h)))b.remove(c);h.position.set(0,.31,.34);h.scale.setScalar(.78);zvrAdd('beetle',b)}}}}
 // ходячие злодеи: шесть разных настоящих зверей, повадки прежние
 {const m0=mkFoe;mkFoe=function(k,x,z,big){const e=m0(k,x,z,big);if(e&&(k==='beetle'||k==='thorn')){for(const c of[...e.body.children])e.body.remove(c);const look=e.look=zvrPick(Object.keys(ZVW));zvrAdd(look,e.body,ZVV()).scale.setScalar(ZVW[look]*(.88+Math.random()*.24))}return e}}
-txLoad('zveri').catch(e=>{ZVR.er=String(e)});txLoad('zveri2').catch(e=>{ZVR.er=String(e)});
+txLoad('zveri').catch(e=>{ZVR.er=String(e)});txLoad('zveri2').catch(e=>{ZVR.er=String(e)});txLoad('zveri3').catch(e=>{ZVR.er=String(e)});
