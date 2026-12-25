@@ -82,6 +82,7 @@ function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c)
  /* второй «кукольный» герой на волке в игре больше не участвует */const A1=hero[1];if(A1&&A1.g&&A1.g.visible){A1.g.visible=false}
  for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m){if(H.name!=='eva'&&!(RH9.fail&&RH9.fail[H.name])){/* старую фигурку не показываем, пока грузится новая */H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}})}continue}
   if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',res=anFrame(m,H,h,i),seated=res.seated;
+  if(m.nm==='eva'&&typeof EDEM_EVA_MOTION!=='undefined')try{EDEM_EVA_MOTION.apply(m,h,i,res,anState(m),G.t)}catch(e){if(!m.motionError){m.motionError=true;console.warn('Eva motion:',e)}}
   if(m.nm==='eva'&&typeof EDEM_EVA_HAIR!=='undefined')try{EDEM_EVA_HAIR.tick(m,h,G.t)}catch(e){if(!m.hairError){m.hairError=true;console.warn('Eva hair motion:',e)}}
   if(m.nm==='eva'&&typeof EDEM_EVA_EXPRESSION!=='undefined')try{EDEM_EVA_EXPRESSION.tick(m,h,i,G.t,G.st==='play'&&!anSpecial(h,i)&&!h.air&&!h.fp&&!h.roll&&!h.atk&&!h.bw&&!h.shoot)}catch(e){if(!m.expressionError){m.expressionError=true;console.warn('Eva expression tick:',e)}}
   const key=PAIR+i+'_'+G.fit[i]+JSON.stringify((G.f.tint||{})[(i&&PR2?'s':i)+'_'+G.fit[i]]||'');if(m.acc!==H.acc||m.key_!==key){m.acc=H.acc;m.key_=key;rhDress(m,i,H)}
