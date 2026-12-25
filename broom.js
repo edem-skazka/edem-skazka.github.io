@@ -35,7 +35,7 @@ function broomOff(){if(!G.brm)return;G.brm=0;G.fly=0;G.land=0;for(const m of BRM
  // второй летит рядом
  const f=hero[0]===h?hero[1]:hero[0],tx=h.p.x-C(h.yaw)*1.7-S(h.yaw)*1.1,tz=h.p.z+S(h.yaw)*1.7-C(h.yaw)*1.1,k=Math.min(1,dt*5);f.p.x+=(tx-f.p.x)*k;f.p.z+=(tz-f.p.z)*k;f.p.y+=(h.p.y+S(G.t*2.3)*.18-f.p.y)*k;f.yaw=turn(f.yaw,h.yaw,dt*5);f.bank=h.bank;f.pt=h.pt;
  for(const a of[h,f]){a.air=1;a.run=0;a.inv-=dt;a.cd-=dt;a.xcd=Math.max(0,a.xcd-dt);a.joy-=dt}
- if((h.wt=(h.wt||0)-dt)<0){h.wt=.6;SF.wing()}if(Math.random()<(G.tb>0?.9:.3))burst(h.p.clone().add(V3(-S(h.yaw)*1.1,.5,-C(h.yaw)*1.1)),1,['#ffe58a','#fff','#8fd0ff','#b8a0ff'],.6,.3,.14)}}
+ if((h.wt=(h.wt||0)-dt)<0){h.wt=.6;SF.wing()}if(Math.random()<(G.tb>0?.6:.15))burst(h.p.clone().add(V3(-S(h.yaw)*1.1,.5,-C(h.yaw)*1.1)),1,['#ffe58a','#ffd257'],.5,.25,.05)}}
 // посадка на метлу: вызывается перед отрисовкой кадра
 const _bv=V3();{const p0=posePeg;posePeg=function(t,fl,sp){if(!G.brm)return p0(t,fl,sp);hero.forEach((h,i)=>{const H=i?(PAIR&&PXS?PXS.E:AD.A):EV.E,b=H.B,m=BRM9.m[i];h.g.visible=true;h.g.rotation.order='YXZ';h.g.rotation.set(h.pt||0,h.yaw,h.bank||0);H.root.position.set(0,0,0);H.root.rotation.set(0,0,0);
  rot(b.legR,-1.15,0,-.22);rot(b.legL,-1.15,0,.22);rot(b.shinR,1.5,0,0);rot(b.shinL,1.5,0,0);rot(b.armR,-.85,0,.2);rot(b.armL,-.85,0,-.2);rot(b.foreR,-.55,0,.25);rot(b.foreL,-.55,0,-.25);
