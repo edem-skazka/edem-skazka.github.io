@@ -77,7 +77,7 @@ function rhPose(m,H,h,i){const B=m.bones,adam=H.name==='adam';
 function rhSlot(i){const h=hero[i],H=i&&PAIR&&PXS?PXS.E:i?AD.A:EV.E;return{h,H}}
 function rhFrame(){const used=new Set(),hid=[];if(!rhOn()){for(const k in RH9.c){const m=RH9.c[k].m;if(m)m.root.visible=false}return hid}
  /* второй «кукольный» герой на волке в игре больше не участвует */const A1=hero[1];if(A1&&A1.g&&A1.g.visible){A1.g.visible=false}
- for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m){/* старую фигурку не показываем, пока грузится новая */H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});continue}
+ for(const i of[0,1]){const{h,H}=rhSlot(i);if(!H||!RH9.col[H.name])continue;const m=rhGet(H.name);if(!m){if(!(RH9.fail&&RH9.fail[H.name])){/* старую фигурку не показываем, пока грузится новая */H.root.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}})}continue}
   if(!rhShown(H.root))continue;used.add(m);const adam=H.name==='adam',res=anFrame(m,H,h,i),seated=res.seated;
   const key=PAIR+i+'_'+G.fit[i]+JSON.stringify((G.f.tint||{})[(i&&PR2?'s':i)+'_'+G.fit[i]]||'');if(m.acc!==H.acc||m.key_!==key){m.acc=H.acc;m.key_=key;rhDress(m,i,H)}
   H.root.updateWorldMatrix(true,true);H.root.matrixWorld.decompose(rhV,rhQ,rhS);const R=m.root,s=rhS.x*RH9.sc;R.quaternion.copy(rhQ);R.scale.setScalar(s);

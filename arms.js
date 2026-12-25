@@ -28,12 +28,7 @@ const SWG={ // [замах],[удар]: кость:[x,y,z]
  c:[{hips:[-.08,0,0],chest:[-.38,0,0],head:[.18,0,0],armR:[-2.95,0,-.15],armL:[-2.75,0,.2],foreR:[-.75,0,0],foreL:[-.9,0,0]},{hips:[.22,0,0],chest:[.55,0,0],head:[-.3,0,0],armR:[-.75,0,-.05],armL:[-.7,0,.12],foreR:[-.1,0,0],foreL:[-.2,0,0]}],
  t:[{chest:[-.12,-.5,0],armR:[.85,0,-.5],foreR:[-1.5,0,0],armL:[-1.0,0,.25]},{chest:[.25,.4,0],armR:[-1.75,0,.1],foreR:[-.1,0,0],armL:[.35,0,.3]}],
  m:[{chest:[-.1,-.2,0],armR:[-2.2,0,-.35],foreR:[-.7,0,0]},{chest:[.2,.15,0],armR:[-1.45,0,0],foreR:[-.05,0,0]}]};
-function armSwing(m,h,i){if(!(h.atk>0))return;const w=G.wp[i];if(w==='bow'||w==='cannon')return;const u=clamp(1-h.atk,0,1),ham=w==='hammer';
- const kind=w==='staff'?'m':w==='apple'||w==='bomb'?'t':ham||(h.combo%3===0&&w!=='plush')?'c':h.combo%2?'a':'b',K0=SWG[kind][0],K1=SWG[kind][1];
- const wind=sst(0,.34,u),hit=Math.pow(sst(.34,.52,u),.7),env=sst(0,.12,u)*(1-sst(.72,1,u));
- for(const n in K0){const a=K0[n],b=K1[n],B=m.bones[n];SWE.set(lerp(a[0]*wind,b[0],hit),lerp(a[1]*wind,b[1],hit),lerp(a[2]*wind,b[2],hit));SWQ.setFromEuler(SWE);B.quaternion.slerp(SWQ,env)}
- // выпад ногой, если стоим на месте
- const still=clamp(1-Math.hypot(h.v.x,h.v.z)/4,0,1)*env*(h.air?0:1)*hit;if(still>.01)for(const[n,x]of[['legL',-.55],['shinL',.5],['footL',.05],['legR',.3],['shinR',.3]]){SWE.set(x,0,0);SWQ.setFromEuler(SWE);m.bones[n].quaternion.slerp(SWQ,still)}}
+function armSwing(){} // удары задаёт boi.js
 {const a0=anFrame;anFrame=function(m,H,h,i){const r=a0(m,H,h,i);try{armSwing(m,h,i);wpShow(m,h,i);if(!i&&typeof BOW!=='undefined')BOW.visible=false}catch(e){if(!ARM.er){ARM.er=1;console.warn('оружие',e)}}return r}}
 // ---------- молот и посох ----------
 const BOLT=[];

@@ -15,7 +15,7 @@ function setPick(o){if(!o)return;const f=G.f;if((f.per==='heart')!==(o.per==='he
 {const b0=begin;begin=function(ez,s){const o=s?null:PKD,k=s?(s.f||{}).pair||'':o?o.pair:AGM||PAIR;if(k==='sis'&&!SIS.ready){loadPair(k).then(()=>begin(ez,s),()=>{});return}setPair(k);b0(ez,s);if(PAIR){setRide(0,1);WF.g.visible=false;WF.aw=9;dress(0,G.fit[0]);dress(1,G.fit[1])}if(o)setPick(o);if(s)applyPick()}}
 {const t0=tutStart;tutStart=function(end){t0(()=>{applyPick();if(PAIR)setTimeout(()=>say('wolf2',3,'q'),2500);end&&end()})}}
 {const c0=card;card=function(t,x,b){if(t==='Пауза')b=[...b,['Герой и сила',()=>{$('cd').hidden=true;pick(o=>{setPick(o);G.st='play';ui();applyPick()},()=>{G.st='play';ui()})}]];c0(t,x,b)}}
-{const u0=ui;ui=function(){u0();const c=!!(G.car||G.train);if(G.st!=='play')$('Q').hidden=true;$('rc').hidden=!(G.st==='play'&&CAR.race)}}
+{const u0=ui;ui=function(){u0();const c=!!(G.car||G.train);if(G.st!=='play')$('Q').hidden=true;$('rc').hidden=true}}
 btn('Q',()=>wolfOn());$('iQ').innerHTML=SV.wolf;
 // портреты для выбора уже нарисованы заранее; в игре те же лица
 IC['pau.jpg']='pau.jpg';IC['ari.jpg']='ari.jpg';

@@ -24,7 +24,7 @@ addEventListener('wheel',e=>{if(G.st!=='play'||e.target!==ptr)return;KM.z=clamp(
 stickRef=()=>G.yaw;
 // прицеливание из лука
 const kamAim=h=>h===hero[G.act]&&h===EV&&!G.fly&&!G.uw&&(h.bw>.2||h.th>.22),_kr=new T3.Vector3();
-function kamT(h){const d=cam.getWorldDirection(_kr).clone(),o=cam.position,c=boss&&boss.on&&boss.st!=='rise'?[...foes,boss]:foes;let b=null,q=TCH?.17:.075;const t=(p,e,a)=>{const v=p.clone().sub(o),l=v.length();if(l>70||l<1)return;const g=Math.acos(clamp(v.dot(d)/l,-1,1))-.35/l;if(g<q){q=g;b={p:()=>e?tgt(e):p.clone(),e,a}}};for(const e of c)if(!e.dead)t(tgt(e),e);for(const a of AIMS)if(!a.off)t(a.p,null,a);if(b)return b;const p=o.clone();let i=0;for(;i<60;i++){p.addScaledVector(d,.9);if(i>4&&(p.y<GH(p.x,p.z,p.y+.4)||inWall(p)))break}return{p:()=>p.clone()}}
+function kamT(h){const d=cam.getWorldDirection(_kr).clone(),o=cam.position,c=boss&&boss.on&&boss.st!=='rise'?[...foes,boss]:foes;let b=null,q=TCH?.17:.075;const t=(p,e,a)=>{const v=plV(p.clone()).sub(o),l=v.length();if(l>70||l<1)return;const g=Math.acos(clamp(v.dot(d)/l,-1,1))-.35/l;if(g<q){q=g;b={p:()=>e?tgt(e):p.clone(),e,a}}};for(const e of c)if(!e.dead)t(tgt(e),e);for(const a of AIMS)if(!a.off)t(a.p,null,a);if(b)return b;const p=o.clone();let i=0;for(;i<60;i++){p.addScaledVector(d,.9);if(i>4&&(p.y<GH(p.x,p.z,p.y+.4)||inWall(p)))break}return{p:()=>p.clone()}}
 // куда смотрит камера сама: только за спину бегущего, мягко, и держит в кадре главного злодея
 let KCV=0,KPV=0;{const kC=(dt,h,l)=>{if(G.cat||G.st!=='play')return;G.free=(G.free||0)-dt;if(KM.ed){KM.dy-=KM.ed*dt*1.9*KM.s;kFree()}if(G.free>0||KM.a>.3){KCV*=Math.exp(-dt*9);KPV=0;return}
  const v=Math.hypot(h.v.x,h.v.z),fly=G.fly&&h===EV;let w=0,pt=null;

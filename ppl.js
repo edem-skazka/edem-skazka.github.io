@@ -43,7 +43,6 @@ function folkB(model,cl,st,hr,id){const q=PCT||[];PCT=null;id=id||pFor(model,q[2
  const n=PCN[id]=(PCN[id]||0)+1,o=n===1||/king|uni|walr/.test(id)?[]:[0,0,0,0].map((_,i)=>PPT[id][i]?PCL[((n*7+i*5+id.length*3)%97)%PCL.length]:0);b.tn=pTn(id,o);b.old=model==='baba'||model==='ded'||/turt|goat/.test(id);b.eyes=[];b.gs=1;if(q[3])kidS(b,.62);FKL.push(b);return b}
 // малыши: меньше ростом, голова побольше
 function kidS(b,k){b.gs=k;b.root.scale.setScalar(k);b.B.head.scale.setScalar(1+(1-k)*.55)}
-const pV=new T3.Vector3();
 const PWT={value:0};
 function pShell(b){if(b.sh||!b.H.fur)return;b.sh=[];const N=PHONE?3:5;for(let L=1;L<=N;L++){const m=pMat(b.O,b.tn,L/N);const h=new T3.SkinnedMesh(b.O.g0,m);h.bind(b.sk,new T3.Matrix4());h.morphTargetInfluences=b.m0.morphTargetInfluences;h.morphTargetDictionary=b.m0.morphTargetDictionary;h.frustumCulled=false;h.castShadow=false;h.receiveShadow=true;b.root.add(h);b.sh.push(h)}}
 function pFace(b,t,mode){const e=b.root.matrixWorld.elements,d=Math.hypot(e[12]-cam.position.x,e[13]+1-cam.position.y,e[14]-cam.position.z);PWT.value=t;

@@ -3,7 +3,6 @@ window.GORM=[];const VRH={L:[],bk:null};
 const vrBL=()=>{if(VRH.bl)return VRH.bl;const L=[];const ad=f=>{try{f()}catch(e){}};ad(()=>PLC.forEach(p=>L.push([p.x,p.z,(p.rad||16)+4])));ad(()=>PRT.forEach(p=>L.push([p.x,p.z,16])));ad(()=>GDS.forEach(g=>g.L.forEach(q=>L.push([q.x,q.z,(q.r||22)+4]))));ad(()=>CAMPS.forEach(c=>L.push([c.x,c.z,17])));ad(()=>SRF.forEach(b=>L.push([b.x,b.z,40])));ad(()=>RG.forEach(q=>{q.px!==undefined&&L.push([q.px,q.pz,10])}));return VRH.bl=L},vrBusy=(x,z,r)=>vrBL().some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]+r)||HBX.some(b=>Math.hypot(b[0]-x,b[1]-z)<(b[2]||4)+r+2);
 const vrOk=(x,z,r)=>{const h=HT(x,z);if(h<1.2||Math.hypot(x,z)>880||rD(x,z)<r+3||trkD(x,z)<r+4||brAt(x,z)||TRN.nr(x,z,r+3)||Math.hypot(x-OLC.x,z-OLC.z)<60||vrBusy(x,z,r))return null;let m=0;for(let i=0;i<8;i++)m=Math.max(m,Math.abs(HT(x+S(i*.785)*r,z+C(i*.785)*r)-h));return m};
 const vrSpot=(t,r)=>{let b=null,q=9;for(let i=0;i<260;i++){const a=i*2.39996+t.x*.01,R_=t.R+r+4+i*.28,x=t.x+S(a)*R_,z=t.z+C(a)*R_,m=vrOk(x,z,r);if(m===null)continue;const c=m+i*.012;if(c<q){q=c;b=[x,z]}if(m<1&&i>4)break}return b};
-const vrDeck=(b,x,z,y,r,c)=>{};
 // верёвка между точками
 const vrRope=(P,c='#3a3a44',r=.05)=>{const m=new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(P,false,'catmullrom',.35),40,r,6),SM({color:c,roughness:.6}));sc.add(m);return m};
 const vrSag=(a,b,s,n=8)=>Array.from({length:n+1},(_,i)=>{const k=i/n,p=V3().lerpVectors(a,b,k);p.y-=4*s*k*(1-k);return p});
