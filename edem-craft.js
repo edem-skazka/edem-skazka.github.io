@@ -10,7 +10,7 @@ const EDEM_CRAFT=(()=>{
   return [x*r,y+.006*u*u*Math.cos(a*7),.018+(z-.018)*r];
  }
  function refine(mesh,key,e,P,nm){
-  if(!enabled||!mesh.isSkinnedMesh)return;
+  if(!enabled||!mesh.isSkinnedMesh||(key==='hair'&&nm==='eva'&&typeof EDEM_EVA_HAIR!=='undefined'&&EDEM_EVA_HAIR.enabled))return;
   const g=mesh.geometry,p=g.attributes.position,hip=P.hips[1],head=P.head[1];
   if(!garments.has(key)&&key!=='hair')return;
   g.computeBoundingBox();const lo=g.boundingBox.min.y,hi=g.boundingBox.max.y;
