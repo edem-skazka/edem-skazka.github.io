@@ -3,7 +3,7 @@ const VO={b:{},q:[],cur:null,mus:null,mk:'',mg:null,bark:0};
 const LNT=id=>LN[id]?LN[id][1]:'';
 let PACK=null;const pack=()=>PACK||(PACK=fetch('voices.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{PACK=null;throw e}));
 const VKP=LITE?4:TCH?10:24;function vtrim(u){const K=Object.keys(VO.b),mu=K.filter(k=>k[0]==='m'&&k!==u&&k!=='m/'+VO.mk+'.mp3'),vo=K.filter(k=>k[0]!=='m'&&k!==u);for(const k of mu)delete VO.b[k];for(const k of vo.slice(0,Math.max(0,vo.length-VKP)))delete VO.b[k]}
-async function vbuf(u){if(VO.b[u]){const p=VO.b[u];delete VO.b[u];return VO.b[u]=p}vtrim(u);const k=u.startsWith('v/')?LX[u.slice(2,-4)]:null;return VO.b[u]=(k?pack().then(a=>a.slice(k[0],k[0]+k[1]).arrayBuffer()):fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})).then(a=>new Promise((y,n)=>AC.decodeAudioData(a,y,n))).catch(()=>{delete VO.b[u];return null})}
+async function vbuf(u){if(VO.b[u]){const p=VO.b[u];delete VO.b[u];return VO.b[u]=p}vtrim(u);const k=u.startsWith('v/')?LX[u.slice(2,-4)]:null;{const K=Object.keys(VO.b);for(let i=0;i<K.length-11;i++)delete VO.b[K[i]]}return VO.b[u]=(k?pack().then(a=>a.slice(k[0],k[0]+k[1]).arrayBuffer()):fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})).then(a=>new Promise((y,n)=>AC.decodeAudioData(a,y,n))).catch(()=>{delete VO.b[u];return null})}
 function preload(l){if(AC)for(const i of l)LN[i]&&vbuf(`v/${i}.mp3`)}
 function vstop(){VO.q=[];if(VO.cur){const c=VO.cur;VO.cur=null;c.end=null;try{c.s&&c.s.stop()}catch(e){}}}
 // mode: 'cut' — перебить, 'q' — в очередь, 'low' — только если тихо
