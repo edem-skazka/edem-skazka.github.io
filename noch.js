@@ -8,8 +8,7 @@ function nchPool(x,z,R_){const n=8,g=new T3.PlaneGeometry(R_*2,R_*2,n,n).rotateX
 function nchLamp(x,z,post,top){const gy=HT(x,z),TH=top||3.25,l={x,z,y:gy+TH};l.halo=halo('#ffd690',2.6,.55);l.halo.position.set(x,gy+TH+.02,z);l.halo.visible=false;sc.add(l.halo);l.pool=nchPool(x,z,4.6);if(post){const g=new T3.Group();g.position.set(x,gy,z);sc.add(g);NCH.parts.then(P=>{for(const{m,g:G_}of P){const o=new T3.Mesh(G_,nchMat(m));o.castShadow=m!=='lamp_glass';g.add(o)}});solid({t:1,x,z,r:.16,y:gy+3.2,h:3.2})}NCH.L.push(l);return l}
 function nchVillage(){const free_=(x,z)=>{const y=HT(x,z);if(y<WL+.5||GH(x,z,y+3)>y+.3)return false;const p=V3(x,y,z),q=p.clone();solPush(p,.5);return p.distanceTo(q)<.02&&!HBX.some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]+.6)};
  let n=0;for(let r=5;r<=62&&n<(PHONE?22:34);r+=4)for(let i=0;i<Math.round(r*.9)&&n<(PHONE?22:34);i++){const a=i/Math.round(r*.9)*6.283+r,x=P.vil[0]+S(a)*r,z=P.vil[1]+C(a)*r,d=rD(x,z);if(d<1.4||d>4.6||NCH.L.some(l=>Math.hypot(l.x-x,l.z-z)<8)||!free_(x,z))continue;nchLamp(x,z,true);n++}
- if(TX9.at){const[x,z]=TX9.at;for(const[u,v]of[[-15,0],[-3.2,-1.6],[11,-1.6],[-6,8],[6,8],[17,6]])nchLamp(x+u,z+v,true)}
- if(TX9.base){const[x,z]=TX9.base;for(const[u,v]of[[-16,1],[-3,-4],[-3,7],[14,6]])nchLamp(x+u,z+v,true)}}
+}
 // фонари в городах, которые строятся по пути
 {const l0=PRP.lamp;PRP.lamp=function(b,x,z,c){const r=l0.apply(this,arguments);try{if(b.X!==undefined&&Math.hypot(b.X,b.Z)<4000&&!NCH.L.some(l=>Math.hypot(l.x-b.X,l.z-b.Z)<2))nchLamp(b.X,b.Z,false,3.68)}catch(e){}return r}}
 function nchLights(){const n=PHONE?4:8;for(let i=0;i<n;i++){const l=new T3.PointLight('#ffbe6a',0,13,1.6);l.visible=false;sc.add(l);NCH.pool.push(l)}for(let i=0;i<2;i++){const l=new T3.PointLight('#ffd08a',0,11,1.5);l.visible=false;sc.add(l);NCH.hl.push(l)}}

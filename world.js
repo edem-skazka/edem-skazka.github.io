@@ -21,7 +21,7 @@ function hRaw(x,z){const far=Math.hypot(x,z);if(far>168){const o=isoAt(x,z);retu
  h=lerp(-3.4,h,sst(12,22,dst(x,z,P.lake)));h=lerp(-2.0,h,sst(2.2,7.5,segD(x,z,RIV)+fbm(x*.1,z*.1)*1.2-.6));const q=Math.hypot(x,z)+(fbm(x*.03+20,z*.03)-.5)*26;return lerp(h,-6,sst(126,152,q))}
 const HM=new Float32Array((HN+1)*(HN+1));for(let j=0;j<=HN;j++)for(let i=0;i<=HN;i++)HM[j*(HN+1)+i]=hRaw((i/HN-.5)*SZ,(j/HN-.5)*SZ);
 function HT(x,z){const u=clamp((x/SZ+.5)*HN,0,HN-.001),v=clamp((z/SZ+.5)*HN,0,HN-.001),i=u|0,j=v|0,f=u-i,g=v-j,o=j*(HN+1)+i;return (HM[o]*(1-f)+HM[o+1]*f)*(1-g)+(HM[o+HN+1]*(1-f)+HM[o+HN+2]*f)*g}
-const ISL=[{x:-46,z:22,y:23,r:9.5},{x:34,z:-14,y:29,r:8.5},{x:-6,z:-44,y:36,r:8.5},{x:78,z:-92,y:33,r:11},{x:-96,z:-34,y:40,r:8},{x:0,z:-4,y:46,r:12}];
+const ISL=[{x:-46,z:22,y:23,r:9.5},{x:78,z:-92,y:33,r:11},{x:0,z:-4,y:46,r:12}];
 // ---------- платформы, ящики, стены: на них можно стоять и забираться ----------
 const SOLG={},MOV=[];let SOLN=null;
 const solC=(s,x,z)=>{const a=x-s.x,b=z-s.z;return[a*s.c-b*s.s,a*s.s+b*s.c]};

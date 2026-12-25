@@ -1,29 +1,7 @@
-// ---------- Любая машина — твоя: подошёл, сел, поехал ----------
-const TKN={sedan:'машину',hatch:'машину',suv:'внедорожник',bus:'автобус',amb:'скорую помощь',fire:'пожарную машину'},TKD99=[];
-KTX.tk_go='Поехали!';KTX.vh_skate='Доска готова! С горки она катится сама.';
-const tkS=(k,s)=>TV.G[k].s.map(v=>v*(s||1)/2);
-function tkMake(k,c,s,x,z,a){const g=new T3.Group(),m=vkOne(k,c,s||1),d=tkS(k,s);m.position.y=-.06;g.add(m);Object.assign(g,{wh:[],vk:k,yaw:a,i:60+TKD99.length,hm:null,hl:d});g.position.set(x,HT(x,z)+.1,z);g.rotation.order='YXZ';g.rotation.y=a;sc.add(g);VDM.set(g,{n:1,x:Math.min(1.5,d[0]-.05),z:d[2]-.05,h:d[1]*2});CAR.L.push(g);TKD99.push(g);
- // брошенные далеко машины убираются
- const h=hero[G.act].p;for(let i=0;i<TKD99.length&&TKD99.length>(PHONE?5:9);i++){const o=TKD99[i];if(o!==g&&!(G.car&&G.car.g===o)&&Math.hypot(o.position.x-h.x,o.position.z-h.z)>70){sc.remove(o);o.children[0].dispose&&o.children[0].dispose();TKD99.splice(i--,1);CAR.L.splice(CAR.L.indexOf(o),1)}}return g}
-// расстояние до борта, а не до середины: к автобусу можно подойти с любой стороны
-const tkD=(p,x,z,a,hx,hz)=>{const dx=p.x-x,dz=p.z-z,c=C(a),s=S(a),u=Math.abs(dx*c-dz*s)-hx,v=Math.abs(dx*s+dz*c)-hz;return Math.hypot(Math.max(0,u),Math.max(0,v))};
-function tkFree(x,z){const l=SOLG[(Math.floor(x/8)+2000)*10000+Math.floor(z/8)+2000];if(l)for(const s of l)if(!s.t&&s.hx<1.5&&s.hz<4&&Math.hypot(s.x-x,s.z-z)<.5)s.off=1;WG.s2=1}
-function tkPark(c){const g=tkMake(c.k,c.c,c.s,c.x,c.z,c.a);if(c.y!==undefined)g.position.y=c.y;PKX.add(pkK(c));PKC.splice(PKC.indexOf(c),1);if(c.g){sc.remove(c.g);c.g.dispose&&c.g.dispose();c.g=null}tkFree(c.x,c.z);carIn(g)}
-function tkRoad(n){const T=trOf(n),b=BUSM.includes(n),i=NCAR.indexOf(n),g=tkMake(b?'bus':i%2?'suv':'hatch',b?'#e0a030':['#5a6a8a','#8a3a3a','#4a6a54','#c8bfae'][i%4],b?.72:1,n.position.x,n.position.z,n.rotation.y);g.position.y=n.position.y;n.c.r=null;n.c.tr=null;n.c.a9=0;n.visible=false;carIn(g)}
-{const t0=talkTo,sp={spot:1,k:'tk',name:'',p:V3()};talkTo=function(){const r=t0();if(r&&r.k!=='trp'||!TV.R||G.st!=='play'||G.car||G.fly||G.train||G.uw||G.room||HOME.in||foes.length||boss||G.cat||RUN.on)return r;const p=hero[G.act].p;let b=1.7,f=null,k='';
- for(const g of TKD99){const d=tkD(p,g.position.x,g.position.z,g.yaw,g.hl[0],g.hl[2]);if(d<b&&Math.abs(p.y-g.position.y)<2){b=d;k=g.vk;f=()=>carIn(g);sp.p.copy(g.position)}}
- for(const c of PKC)if(c.g&&Math.abs(c.x-p.x)+Math.abs(c.z-p.z)<14){const q=tkS(c.k,c.s),d=tkD(p,c.x,c.z,c.a,q[0],q[2]);if(d<b){b=d;k=c.k;f=()=>tkPark(c);sp.p.set(c.x,p.y,c.z)}}
- for(const g of NCAR)if(g.visible&&g.c.r){const u=BUSM.includes(g),q=tkS(u?'bus':'suv',u?.72:1),d=tkD(p,g.position.x,g.position.z,g.rotation.y,q[0],q[2]);if(d<b+.6){b=d;k=u?'bus':'hatch';f=()=>tkRoad(g);sp.p.copy(g.position)}}
- if(!f)return r;sp.name='Сесть в '+TKN[k];sp.act=f;return sp}}
-// внутри закрытой машины героев не видно; камера отходит дальше от больших машин
-{const r0=rollPose;rollPose=function(){r0();const c=G.car;if(c&&c.g.vk){EV.g.visible=AD.g.visible=false}}}
-{const o0=carOut;carOut=function(){const c=G.car,v=c&&c.g.vk;const d=c&&c.dv;o0();if(v&&!G.car){if(d)G.dist=d;EV.g.visible=true;const w=c.g.hl[0]+.9,y=c.yaw;let ok=0;for(const s of[-1,1]){const x=c.g.position.x+C(y)*w*s,z=c.g.position.z-S(y)*w*s;if(ok||GH(x,z,c.g.position.y+1)<WL)continue;hero.forEach((k,i)=>{k.p.set(x+S(y)*i*.9,0,z+C(y)*i*.9);confine(k.p,.4);k.p.y=GH(k.p.x,k.p.z,c.g.position.y+1);k.safe.copy(k.p)});ok=1}WF.p.copy(AD.p)}}}
-let TKt=0;{const t0=autoTick;autoTick=function(dt,h){t0(dt,h);const c=G.car;if(c&&c.g.vk){if(c.dv===undefined)c.dv=G.dist;const D=4.5+c.g.hl[2]*1.55+c.g.hl[1];G.dist+=(D-G.dist)*Math.min(1,dt*2)}
- // с горки доска, самокат и велосипед разгоняются сами
- if(c&&/skate|scoot|bike/.test(c.g.kd||'')&&!c.up){c.v=clamp(c.v+c.g.rotation.x*(c.g.kd==='skate'?13:8)*dt,-6,c.g.V*1.5)}
- if((TKt-=dt)<0){TKt=.4;for(const g of TKD99)g.visible=c&&c.g===g||!G.room&&!HOME.in&&Math.hypot(g.position.x-h.p.x,g.position.z-h.p.z)<(PHONE?110:200)}}}
-// у пожарной и скорой настоящая сирена
-{const m0=main;main=function(){const c=G.car;if(G.st==='play'&&c&&(c.g.vk==='fire'||c.g.vk==='amb')){for(let i=0;i<4;i++){tone(c.g.vk==='fire'?440:620,.34,.09,'triangle',c.g.vk==='fire'?660:820,i*.7);tone(c.g.vk==='fire'?660:820,.34,.09,'triangle',c.g.vk==='fire'?440:620,i*.7+.35)}return 1}return m0()}}
+// ---------- Самокаты, доски и велосипед ----------
+KTX.vh_skate='Доска готова! С горки она катится сама.';
+// с горки доска, самокат и велосипед разгоняются сами
+{const t0=autoTick;autoTick=function(dt,h){t0(dt,h);const c=G.car;if(c&&/skate|scoot|bike/.test(c.g.kd||'')&&!c.up){c.v=clamp(c.v+c.g.rotation.x*(c.g.kd==='skate'?13:8)*dt,-6,c.g.V*1.5)}}}
 // ---------- Скейтборд и прокат: самокаты, доски и велосипед в каждом городе ----------
 VB9.skate=function(){const g=new T3.Group(),n=VB9.skate.n=(VB9.skate.n||0)+1,c=['#e8503a','#2f8ac8','#f0b030'][n%3],s=new T3.Shape(),L=.62,W=.135;s.moveTo(-W,-L+W);s.quadraticCurveTo(-W,-L,0,-L);s.quadraticCurveTo(W,-L,W,-L+W);s.lineTo(W,L-W);s.quadraticCurveTo(W,L,0,L);s.quadraticCurveTo(-W,L,-W,L-W);const q=new T3.ExtrudeGeometry(s,{depth:.022,bevelSize:.012,bevelThickness:.008,bevelSegments:2,curveSegments:14,steps:1});q.rotateX(Math.PI/2);{const a=q.attributes.position;for(let i=0;i<a.count;i++){const z=Math.abs(a.getZ(i));if(z>.44)a.setY(i,a.getY(i)+(z-.44)*(z-.44)*2.6)}q.computeVertexNormals()}
  const o=g.bd=GR_(g,0,.125,0);GM(q,fm9(c),0,0,0,o);{const t=new T3.ShapeGeometry(s,14);t.rotateX(-Math.PI/2);const a=t.attributes.position;for(let i=0;i<a.count;i++){const z=Math.abs(a.getZ(i));a.setY(i,.0095+(z>.44?(z-.44)*(z-.44)*2.6:0))}GM(t,fm9('#26282c',{roughness:1,clearcoat:0}),0,0,0,o)}

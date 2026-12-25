@@ -76,7 +76,7 @@ function vmFit(a,n){const L=a.w==='adam'?FITS[1]:FITS[0];a.X.fit=L[n]||L[0];a.X.
 function vmVeh(a,m){for(const k in a.V)a.V[k].g.visible=k===m;if(!m)return null;if(a.V[m])return a.V[m];const g=new T3.Group();let o={g};
  if(m==='p'||m==='w'){const b=build(m==='p'?'pegasus':'wolf');noSnow(b.root);g.add(b.root);o.b=b}
  else if(m[0]==='k'&&VB9[m.slice(2)]){const v=VB9[m.slice(2)]();g.add(v);o.v=v}
- else{const k=TV.G&&TV.G[m.slice(2)]?m.slice(2):TV.G&&TV.G.hatch?'hatch':null;if(!k)return null;const v=vkOne(k,'#d85a6a',1);v.position.y=-.06;g.add(v);o.c=k}
+ else return null;
  g.traverse(q=>{if(q.isMesh)q.frustumCulled=false});a.g.add(g);a.V[m]=o;return o}
 const vmTag=(t,c)=>{const v=document.createElement('canvas');v.width=256;v.height=72;const x=v.getContext('2d');x.font='800 40px Nunito,sans-serif';x.textAlign='center';const w=Math.min(240,x.measureText(t).width+44);x.fillStyle=c;x.beginPath();x.roundRect(128-w/2,4,w,60,30);x.fill();x.fillStyle='#fff';x.fillText(t,128,49);const m=new T3.Sprite(new T3.SpriteMaterial({map:new T3.CanvasTexture(v),transparent:true,depthTest:false,depthWrite:false}));m.material.map.colorSpace='srgb';m.own=1;m.renderOrder=9;return m};
 const VME={hi:['👋','Помахать',2.6],hug:['🤗','Обнять',3.2],dance:['💃','Танцевать',6],yay:['🎉','Ура!',2.6],heart:['❤️','Сердечко',2.6]};
