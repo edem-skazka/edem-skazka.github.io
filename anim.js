@@ -53,9 +53,10 @@ function anFrame(m,H,h,i){
     set('hips',.15*tk);set('chest',.55*tk);set('head',.42*tk);set('armR',lerp(-2.4,-.95,tk),0,-.2);set('armL',lerp(-2.4,-.95,tk),0,.2);set('foreR',-1.15*tk);set('foreL',-1.15*tk);
     pitch=(tum&&h.rk==='b'?-1:1)*k*6.2832;lift=S(Math.PI*u)*.12}
   }
+  /* у фигур локти от природы согнуты вперёд: выпрямляем, иначе руки прижаты к груди */for(const n of['foreR','foreL'])if(P[n])P[n][0]+=.55;
   for(const n of RH9.names){anE.set(P[n][0],P[n][1],P[n][2]);B[n].quaternion.setFromEuler(anE)}
   // удар, выстрел, пушка и лук: руками и корпусом управляет прежнее движение
-  const arms=h.atk>0||h.bw>0||h.shb>0||h.vol>0||h.shoot>0||(!i&&(G.wp[0]==='cannon'||G.wp[0]==='bow'));
+  const arms=h.atk>0||h.bw>0||h.shb>0||h.vol>0||h.shoot>0||(!i&&G.wp[0]==='cannon');
   if(arms&&mode!=='f'&&mode!=='t')for(const n of['chest','armR','armL','foreR','foreL','handR','handL'])if(H.B[n])B[n].quaternion.copy(H.B[n].quaternion);
   res={bob,lift,pitch,roll,hop:mode==='g'};
  }

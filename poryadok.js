@@ -3,8 +3,9 @@
 const PRD9={n:0};
 const prdFlat=(x,z,r)=>{const h=HT(x,z);if(h<.9)return false;for(let i=0;i<8;i++){const H=HT(x+S(i*.785)*r*.8,z+C(i*.785)*r*.8);if(H<.7||Math.abs(H-h)>1.6)return false}return true};
 // занято ли место домом мира, другой постройкой или домом героя
-function prdBusy(x,z,r,me){if(HBX.some(b=>!(me&&me.hb&&me.hb.includes(b))&&Math.hypot(b[0]-x,b[1]-z)<(b[2]+r)*.65))return true;
- if(BLT9.some(q=>q!==me&&!BPR[q.k].md&&q.r>=2.5&&Math.hypot(q.x-x,q.z-z)<(q.r+r)*.65))return true;return (G.f.hz||[]).some(H=>H!==me&&!H.w&&Math.hypot(H.x-x,H.z-z)<r+6)}
+function prdBusy(x,z,r,me){if(HBX.some(b=>!(me&&me.hb&&me.hb.includes(b))&&Math.hypot(b[0]-x,b[1]-z)<(b[2]+r)*.85))return true;
+ if(((VPL.L)||[]).some(q=>Math.hypot(q.x-x,q.z-z)<r+4.2))return true;
+ if(BLT9.some(q=>q!==me&&!BPR[q.k].md&&q.r>=2.5&&Math.hypot(q.x-x,q.z-z)<(q.r+r)*.8))return true;return (G.f.hz||[]).some(H=>H!==me&&!H.w&&Math.hypot(H.x-x,H.z-z)<r+6)}
 function prdSpot(x,z,r,me){for(let d=4;d<=90;d+=3)for(let i=0;i<24;i++){const a=i*.262+d,X=Math.round(x+S(a)*d),Z=Math.round(z+C(a)*d);if(Math.hypot(X,Z)<900&&prdFlat(X,Z,r)&&rD(X,Z)>r+1&&trkD(X,Z)>r+2&&!prdBusy(X,Z,r+1,me))return[X,Z]}return null}
 function prdFix(){const old=[];
  // постройки из «Строить» (город)
@@ -19,4 +20,4 @@ function prdFix(){const old=[];
   if(!bad)continue;const p=prdSpot(H.x,H.z,7,H);if(!p)continue;(H.p0=[H.x,H.z,H.y]);H.x=p[0];H.z=p[1];let y=-99;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)y=Math.max(y,HT(H.x+i*2.2,H.z+j*2.2));H.y=+(y+.05).toFixed(2);scCl(H.x,H.z,14);moved++}
  if(moved){save();hzSync()}
  PRD9.n=old.length+moved;if(PRD9.n)setTimeout(()=>say('',6,'q','Я переставил ваши постройки, которые застряли, на свободные места рядом.'),2500)}
-{const b0=begin;begin=function(){const r=b0.apply(this,arguments);setTimeout(()=>{try{prdFix()}catch(e){console.warn('порядок',e)}},1500);return r}}
+{const b0=begin;begin=function(){const r=b0.apply(this,arguments);let n=0;const go=()=>{if(!VPL.L&&n++<20)return setTimeout(go,600);try{prdFix()}catch(e){console.warn('порядок',e)}};setTimeout(go,1500);return r}}

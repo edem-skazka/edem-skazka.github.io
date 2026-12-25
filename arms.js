@@ -1,6 +1,7 @@
 // ---------- оружие в руках новых героев, удары с замахом, молот и звёздный посох ----------
 WP[0].push('staff');WP[1].push('hammer');WN.staff='Звёздный посох';WN.hammer='Молот-громовик';
 const WEMO={apple:'🍎',bow:'🏹',cannon:'💥',plush:'🐰',bomb:'💣',staff:'⭐',sword:'🗡️',fist:'✊',hammer:'🔨'};
+SV.staff='<path d="M4 20l10-10M16.5 3l1.3 2.9 3.2.3-2.4 2.1.7 3.1-2.8-1.6-2.8 1.6.7-3.1L12 6.2l3.2-.3z"/>';SV.hammer='<path d="M13 4l7 7-3 3-7-7zM11.5 9.5L3 18l3 3 8.500-8.500"/>';
 for(const k of['staff','hammer']){const c=document.createElement('canvas');c.width=c.height=150;const x=c.getContext('2d');x.fillStyle=k==='staff'?'#6a48c8':'#b86a2a';x.fillRect(0,0,150,150);x.font='92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(WEMO[k],75,82);IC[k]=c.toDataURL()}
 let wpOpen=k=>k==='hammer'?(G.f.deeds||0)>=1:k==='staff'?(G.f.deeds||0)>=2:true;
 const amM=(c,o={})=>{const m=new T3.MeshStandardMaterial({color:c,roughness:.45,metalness:.1,...o});m.defines={...m.defines,NOSNOW:1};return m};
