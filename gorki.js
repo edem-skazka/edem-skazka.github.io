@@ -12,3 +12,6 @@ function rdSt(r){const f=G.f;f.rdn=(f.rdn||0)+1;if(!r.id)return;const s=f.rds||(
 {const t0=autoTick;autoTick=function(dt,h){t0(dt,h);if(RD9.on){if(RD9.on.t>90)rdOff();return}if(G.st!=='play'||G.t<RD9.cd||G.car||G.fly||G.train||G.sub||G.hc||h.path||foes.length||boss)return;for(const r of RD9.L){if(!!r.uw!==!!G.uw||r.k==='cab')continue;const a=r.st||r.a,d=Math.hypot(a.x-h.p.x,a.z-h.p.z);if(d<(r.tr||1.5)&&Math.abs(a.y-(r.k==='zip'?1.75:0)-h.p.y)<1.9){rdGo(r);break}}}}
 {const t0=talkTo,sp={spot:1,k:'cab',name:'',p:V3()};talkTo=function(){const n=t0();if(n||RD9.on||G.st!=='play'||G.car||G.fly||G.train||G.sub||foes.length)return RD9.on?null:n;const h=hero[G.act].p;for(const r of RD9.L){if(r.k!=='cab'||!!r.uw!==!!G.uw)continue;for(const[e,rv]of[[r.a,0],[r.b,1]])if(Math.hypot(e.x-h.x,e.z-h.z)<3.2&&Math.abs(e.y-(r.dy||2.6)-h.y)<4){sp.name=rv?r.n1||r.name:r.n0||r.name;sp.p.copy(e);sp.act=()=>rdGo(r,rv);return sp}}return null}}
 {const s0=surface;surface=function(){if(RD9.on){RD9.on=null}s0()}}
+
+// горки: крашеный металл одного спокойного цвета вместо полосатых «леденцовых»
+{const t0=rdTube;rdTube=function(r,cs,par,w,full){if(r.k==='slide'&&!r.uw&&!full)cs=['#8796a0','#8796a0','#93a2ac'];return t0(r,cs,par,w,full)}}
