@@ -29,7 +29,7 @@ function broomOff(){if(!G.brm)return;G.brm=0;G.fly=0;G.land=0;for(const m of BRM
 {const m0=moveHero;moveHero=function(h,dt,mx,mz,sp,jump){if(!G.brm)return m0(h,dt,mx,mz,sp,jump);const L=BRM9.lead;if(h!==L)return;
  const l=Math.min(1,Math.hypot(mx,mz)),sf=G.land?.35:1,V=(G.tb>0?34:21)*sf;h.v.x+=(mx*V-h.v.x)*Math.min(1,dt*2.1);h.v.z+=(mz*V-h.v.z)*Math.min(1,dt*2.1);
  const oy=h.yaw;if(l>.12)h.yaw=turn(h.yaw,Math.atan2(mx,mz),dt*5);const y=wr(h.yaw-oy)/Math.max(dt,.001),up=K.u?11:K.d?-12:G.land?-9:G.t-BRM9.t0<1.6?9:0;h.vy=(h.vy||0)+(up-(h.vy||0))*Math.min(1,dt*3.8);h.p.x+=h.v.x*dt;h.p.z+=h.v.z*dt;h.p.y+=h.vy*dt;
- if(h.p.x<8000){const R_=WOUT-12,d=Math.hypot(h.p.x,h.p.z);if(d>R_){h.p.x*=R_/d;h.p.z*=R_/d;if(G.t>(BRM9.eg||0)){BRM9.eg=G.t+6;say('',3,'q','Это край света. Поверните назад')}}}const g=Math.max(WL,GH(h.p.x,h.p.z,h.p.y+.6)),wa=g<=WL+.02;
+ wrapEdge(h.p);const g=Math.max(WL,GH(h.p.x,h.p.z,h.p.y+.6)),wa=g<=WL+.02;
  if(h.p.y<g+.25){h.p.y=g+.25;h.vy=Math.max(0,h.vy);if((G.land||K.d)&&!wa&&g>0){h.p.y=g;broomOff();return}if(G.land&&wa){G.land=0;say('nowater');h.vy=3}}
  h.p.y=Math.min(h.p.y,220);h.bank=(h.bank||0)+(clamp(y*-.2,-.6,.6)-(h.bank||0))*Math.min(1,dt*4.5);h.pt=(h.pt||0)+(clamp(-h.vy*.032+l*.12,-.4,.4)-(h.pt||0))*Math.min(1,dt*4);
  // второй летит рядом

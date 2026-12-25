@@ -94,3 +94,5 @@ function camWalk(h,v,dt){camST=v<.4&&!h.air?camST+dt:0;if(talkN&&v<3)return 2.9;
 function camFight(h){let n=0,far=0;for(const e of foes){if(e.dead)continue;const d=Math.hypot(e.g.position.x-h.p.x,e.g.position.z-h.p.z);if(d<16){n++;far=Math.max(far,d)}}return clamp(3.9+far*.2+Math.min(n,5)*.22,4.2,7.2)}
 const _cm=new T3.Vector3();function camAim2(h,dt){let n=0;_cm.set(0,0,0);if(!(boss&&boss.on))for(const e of foes){if(e.dead||Math.hypot(e.g.position.x-h.p.x,e.g.position.z-h.p.z)>13)continue;_cm.add(e.g.position);n++}
  if(n){_cm.divideScalar(n);_cm.y+=.7;if(camFK<.01)camFC.copy(_cm);camFC.lerp(_cm,Math.min(1,dt*3))}camFK+=((n?1:0)-camFK)*Math.min(1,dt*2);if(camFK>.01)cl.lerp(camFC,.22*camFK)}
+
+if(PLN9){const k9=kamDraw;kamDraw=function(dt,h,ar){k9(dt,h,ar);shCam(h)}}
