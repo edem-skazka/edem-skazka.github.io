@@ -40,7 +40,7 @@ const BOLT=[];
  s0(h)}}
 function boltTick(dt){for(let i=BOLT.length;i--;){const b=BOLT[i];b.l-=dt;if(b.e&&!b.e.dead){const d=tgt(b.e).sub(b.g.position).normalize().multiplyScalar(15);b.v.lerp(d,Math.min(1,dt*7))}b.g.position.addScaledVector(b.v,dt);b.g.rotation.y+=dt*12;b.g.rotation.x+=dt*7;if(Math.random()<.6)burst(b.g.position,1,['#ffe58a','#fff','#ffb0e0'],.5,.2,.09);
  let hit=null;const L=boss&&boss.on?[...foes,boss]:foes;for(const e of L)if(!e.dead&&b.g.position.distanceTo(tgt(e))<e.r+.45){hit=e;break}
- if(hit){fxRing(b.g.position.clone(),1.5,'#ffe58a',.3);burst(b.g.position,16,['#ffe58a','#fff','#ffb0e0'],4,3,.14);hurtFoe(hit,b.d,b.v.clone().setY(0).normalize(),7)}if(hit||b.l<0||b.g.position.y<GH(b.g.position.x,b.g.position.z)){sc.remove(b.g);BOLT.splice(i,1)}}}
+ if(hit){fxRing(b.g.position.clone(),1.5,'#ffe58a',.3);burst(b.g.position,16,['#ffe58a','#fff','#ffb0e0'],4,3,.14);hurtFoe(hit,b.d,b.v.clone().setY(0).normalize(),7)}if(hit||b.l<0||b.g.position.y<GH(b.g.position.x,b.g.position.z)){sc.remove(b.g);b.g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});BOLT.splice(i,1)}}}
 // удар ощущается: короткая задержка кадра, отдача, звёздочки
 {const h0=hurtFoe;hurtFoe=function(e,d,dir,kb=4){if(e.dead)return h0(e,d,dir,kb);const hp=e.hp;h0(e,d,dir,kb*1.25);if(e.hp<hp){G.hs=Math.max(G.hs||0,d>2?.085:.05);G.shake=Math.max(G.shake,d>2?.22:.12);const q=e===boss?boss.p:e.g.position;burst(q.clone().add(V3(0,(e.h||1)*.7,0)),d>2?14:6,['#fff','#ffe58a'],5,2,.11)}}}
 // кнопка смены оружия прямо на экране

@@ -10,7 +10,7 @@ function petToggle(){const q=petQ();if(!q)return;petOne();q.m=q.m===1?0:1;const 
 petB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G.st==='play')petToggle()});
 // питомец сражается рядом и помогает своей силой
 function pet7Tick(dt,h){const q=petQ(),show=!!q&&G.st==='play'&&!G.room&&!HOME.in&&!G.car&&!G.train&&!TUT.on;petB.style.display=show?'block':'none';if(!q)return;petOne();const on=q.m===1;petB.textContent=on?'🐾':'💤';petB.style.background=on?'#c8742a':'#6a7090';
- const a=PZ.a.find(a=>a.q===q);if(!a)return;if(!on){a.g.visible=false;return}const P=petS9(q);if(!a.g.visible)return;
+ const a=PZ.a.find(a=>a.q===q);if(!a)return;if(!on)return;const P=petS9(q);if(!a.g.visible)return;
  const e=near(h.p,13,h.yaw,-1.1);if(e){const ep=e===boss?boss.p:e.g.position,dx=ep.x-a.p.x,dz=ep.z-a.p.z,D=Math.hypot(dx,dz);if(D>1.7)pzGo(a,ep.x,ep.z,P[2],dt,h.p.y);else{a.yaw=turn(a.yaw,Math.atan2(dx,dz),dt*10);a.g.rotation.y=a.yaw}
   if((PT7.cd-=dt)<0&&D<3){PT7.cd=1.1;const o=new T3.Mesh(new T3.OctahedronGeometry(.09),new T3.MeshBasicMaterial({color:'#ffd05a'}));o.add(halo('#ffd05a',.9,.8));o.position.copy(a.p).add(V3(0,.7,0));sc.add(o);BOLT.push({g:o,e,v:V3(dx/Math.max(D,.1)*12,1,dz/Math.max(D,.1)*12),l:1.2,d:P[1]});a.p.y+=.35;burst(o.position,8,['#ffd05a','#fff'],2,.5,.1);tone(300,.08,.06,'square',180)}}
  if((PT7.pas+=dt)>(P[3]==='coin'?40:18)){PT7.pas=0;if(P[3]==='heal'&&G.hp<G.mx){G.hp++;hud();burst(h.p.clone().add(V3(0,1.2,0)),16,['#8affb0','#fff'],1.6,1.4,.13)}else if(P[3]==='coin'){G.gold++;hud();tone(1200,.2,.06,'sine',1700);say('',2.5,'q',`${q.n||PZK[q.k][0]} нашёл монетку!`)}}

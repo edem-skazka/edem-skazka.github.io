@@ -22,11 +22,12 @@ function pdTick(dt){const g=[...(navigator.getGamepads?navigator.getGamepads():[
  else{pdMark(null);if(ax||ay){K.x=ax;K.y=ay;PD.move=1}else if(PD.move){K.x=K.y=0;PD.move=0}
   if(rx||ry)kLook(rx*dt*620,ry*dt*420,.0046);
   if(dn(0)){K.j=.2;K.u=1}if(up(0))K.u=0;
-  if(dn(1))roll();
+  if(dn(1)){if(HZ.on)hzOff();else roll()}
+  if(HZ.on&&(dn(4)||dn(5))){const k=Object.keys(HZT),i=k.indexOf(HZ.t);HZ.t=k[(i+(dn(5)?1:k.length-1))%k.length];hzUI()}
   if(dn(2)){if(KMI.mnt()&&!G.fly)ride();else if(!main())K.a=1}if(up(2))K.a=0;
   if(dn(3))special();
-  if(dn(4))swap();
-  if(dn(5)&&!G.car&&!G.train&&!G.uw)wPanel();
+  if(dn(4)&&!HZ.on)swap();
+  if(dn(5)&&!HZ.on&&!G.car&&!G.train&&!G.uw)wPanel();
   if(dn(6)){if(G.fly)K.d=1}if(up(6))K.d=0;
   if(dn(7))turbo();
   if(dn(12))ride();if(dn(13)&&G.brm)G.land=1;
