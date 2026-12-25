@@ -1,7 +1,7 @@
 // ---------- планета ----------
 // Мир внутри игры остаётся картой, а на экране она обёрнута вокруг шара .
-// шар включён всегда; выключить можно на глобусе (или ссылкой ?shar=0)
-const PLN9=!/[?&]shar=0/.test(location.search)&&(()=>{try{return localStorage.edemFlat!=='1'||/[?&]shar=1/.test(location.search)}catch(e){return true}})(),PLR9=900;
+// круглый мир включается кнопкой на глобусе (или ссылкой ?shar=1): с ним игра заметно дольше открывается
+const PLN9=!/[?&]shar=0/.test(location.search)&&(()=>{try{return localStorage.edemFlat==='0'||/[?&]shar=1/.test(location.search)}catch(e){return false}})(),PLR9=900;
 const PLG9=`{vec2 p9=w9.xz-cameraPosition.xz;float r9=length(p9);if(r9>.01&&cameraPosition.y<405.&&cameraPosition.x<8000.){float t9=2.*atan(r9*.5/(${PLR9}.+clamp(cameraPosition.y,0.,300.))),h9=${PLR9}.+w9.y/(1.+r9*r9/${4*PLR9*PLR9}.);vec2 d9=p9/r9;w9=vec3(cameraPosition.x+d9.x*sin(t9)*h9,cos(t9)*h9-${PLR9}.,cameraPosition.z+d9.y*sin(t9)*h9);}}`;
 if(PLN9){const C_=THREE.ShaderChunk,a='mvPosition = modelViewMatrix * mvPosition;';
  // только для обычной камеры: тени и снимки (прямая проекция) не гнём

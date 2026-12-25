@@ -11,8 +11,8 @@ function glbDraw(){GLB.q=0;const c=$('glb');if(!c||!GLB.tex)return;const N=c.wid
  const pin=(P,t,px)=>{const z=P[0]*f[0]+P[1]*f[1]+P[2]*f[2];if(z<.15)return;const a=N/2+(P[0]*s[0]+P[1]*s[1]+P[2]*s[2])*R,b=N/2-(P[0]*u[0]+P[1]*u[1]+P[2]*u[2])*R;X.font=px+'px serif';X.textAlign='center';X.textBaseline='middle';X.fillText(t,a,b)};
  for(const t of TWN)if(!t.wild||t.main)pin(glbPt(t.x,t.z),t.wild?'🌲':'🏙️',N/18);pin(glbPt(P.tree[0],P.tree[1]),'🌳',N/13);const h=hero[G.act].p;if(h.x<8000)pin(glbPt(h.x,h.z),'📍',N/14)}
 const glbReq=()=>{if(!GLB.q){GLB.q=1;requestAnimationFrame(glbDraw)}};
-function globeOpen(){if(mbR<MBN)mapTick(MBN);const flat=localStorage.edemFlat==='1';
- const p=panel('Планета',`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:none"><canvas id="glb" style="width:min(70vw,52vh,420px);height:min(70vw,52vh,420px);touch-action:none"></canvas><p class="sy">Крутите шар пальцем</p><button class="go" id="glbF">${flat?'🪐 Включить круглый мир':'🗺️ Выключить круглый мир (если тормозит)'}</button></div>`);
+function globeOpen(){if(mbR<MBN)mapTick(MBN);const flat=!PLN9;
+ const p=panel('Планета',`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:none"><canvas id="glb" style="width:min(70vw,52vh,420px);height:min(70vw,52vh,420px);touch-action:none"></canvas><p class="sy">Крутите шар пальцем</p><button class="go" id="glbF">${flat?'🪐 Включить круглый мир (дольше загрузка)':'🗺️ Выключить круглый мир'}</button></div>`);
  const c=$('glb');c.width=c.height=360;const t=document.createElement('canvas');t.width=t.height=768;const X=t.getContext('2d',{willReadFrequently:true});drawMap(X,768,0,0,1020,false);GLB.tex=X.getImageData(0,0,768,768);
  const h=hero[G.act].p;glbLook(h.x<8000?glbPt(h.x,h.z):[0,1,0]);glbReq();
  let at=null;c.onpointerdown=e=>{at=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>at=null;
