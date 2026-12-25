@@ -17,14 +17,16 @@ const dvMv=()=>Math.hypot(K.x,K.y)>.2||['KeyW','KeyA','KeyS','KeyD','ArrowUp','A
 // идёт ли герой в сторону (dx,dz)
 const dvGo=(h,dx,dz)=>dvMv()&&S(h.yaw)*dx+C(h.yaw)*dz>.55||h.v.x*dx+h.v.z*dz>.9;
 const dvFree=h=>G.st==='play'&&!G.fly&&!G.car&&!G.train&&!G.brm&&!G.uw&&!G.ride&&!G.cat&&!foes.length&&!boss&&!TUT.on&&h.p.x<8000;
+function dvEnd(r){dvDrop(r);DV.run=null;DV.cd=G.t+1.2;DV.arm=0;if(r.kind==='exit'&&r.X){const Q=dvOut(r.X);DV.run={m:'shut',t:0,P:Q,g:dvShow(Q)};DV.run.g.userData.leaf.rotation.y=-1.75}}
 function dvTick(dt,h){const r=DV.run;
  if(r){r.t+=dt;const P=r.P,u=r.g&&r.g.userData;
+  if(r.m==='in'&&r.done&&(r.kind==='house'?G.room:!G.room)){dvEnd(r);return}
   if(r.m==='in'){if(u)u.leaf.rotation.y=-Math.min(1,r.t/.5)*1.75;
    // пока дверь открывается, герой встаёт перед ней и шагает внутрь
    const k=clamp((r.t-.25)/.75,0,1),f=r.f0*(1-k)+.05*k,s=r.s0*Math.max(0,1-r.t/.4);
    h.p.x=P.x+P.nx*f+P.nz*s;h.p.z=P.z+P.nz*f-P.nx*s;h.p.y+=(P.y+.02-h.p.y)*Math.min(1,dt*8);h.yaw=P.a+Math.PI;h.vy=0;h.v.set(-P.nx*1.5*(k<1),0,-P.nz*1.5*(k<1));h.run=k>0&&k<1?.45:0;
    if(r.t>.95&&!r.done){r.done=1;h.v.set(0,0,0);if(r.kind==='house')roomIn(r.X);else{if(G.room&&G.room.bk)G.room.bk.yaw=r.X.a+Math.PI;roomOut()}}
-   if(r.done&&(r.kind==='house'?G.room:!G.room)||r.t>3){dvDrop(r);DV.run=null;DV.cd=G.t+1.2;DV.arm=0;if(r.kind==='exit'&&r.X){const Q=dvOut(r.X);DV.run={m:'shut',t:0,P:Q,g:dvShow(Q)};DV.run.g.userData.leaf.rotation.y=-1.75}}}
+   if(r.t>3)dvEnd(r)}
   else{if(u)u.leaf.rotation.y=-1.75*(1-clamp((r.t-.5)/.6,0,1));if(r.t>.5&&!r.snd){r.snd=1;tone(120,.09,.09,'sine',70)}if(r.t>1.6){dvDrop(r);DV.run=null}}
   return}
  if(G.room){const R=G.room,w=R.wp(0,R.d/2),nx=S(R.X.a),nz=C(R.X.a);if(R.g&&!R.dv){R.dv=1}
