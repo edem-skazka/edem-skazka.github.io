@@ -17,6 +17,6 @@ const birdTick0=birdTick;birdTick=function(dt,h){birdTick0(dt,h);for(const b of 
 {let W=[],tw=-9;const r0=PO.render;PO.render=function(){try{
  if(G.t-tw>2){tw=G.t;W=INTR.filter(o=>o.k==='well'||o.k==='fount').map(o=>({x:o.x,z:o.z,r:o.r>2?3.6:1.95}))}
  const h=hero[G.act].p,L=[];for(const a of AG)if(a.g.visible)L.push(a);for(const n of NPC)if(n.g.visible&&Math.abs(n.p.x-h.x)<60&&Math.abs(n.p.z-h.z)<60)L.push(n);
- for(const a of L){const p=a.g.position;for(const w of W){const dx=p.x-w.x,dz=p.z-w.z,d=Math.hypot(dx,dz);if(d<w.r){const ux=d>.05?dx/d:1,uz=d>.05?dz/d:0;p.x=w.x+ux*w.r;p.z=w.z+uz*w.r;if(a.st==='go'&&Math.hypot(a.tx-w.x,a.tz-w.z)<w.r+.3){a.tx=w.x+ux*(w.r+.4);a.tz=w.z+uz*(w.r+.4)}else if(a.st==='go'){p.x-=uz*.05;p.z+=ux*.05}}}}
+ for(const a of L){const p=a.g.position;for(const w of W){const dx=p.x-w.x,dz=p.z-w.z,d=Math.hypot(dx,dz);if(d<w.r){const ux=d>.05?dx/d:1,uz=d>.05?dz/d:0;const k_=Math.min(1,(w.r-d)*.3+.04);p.x+=ux*(w.r-d)*k_;p.z+=uz*(w.r-d)*k_;if(a.st==='go'&&Math.hypot(a.tx-w.x,a.tz-w.z)<w.r+.3){a.tx=w.x+ux*(w.r+.4);a.tz=w.z+uz*(w.r+.4)}else if(a.st==='go'){p.x-=uz*.05;p.z+=ux*.05}}}}
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i].g.position,B=L[j].g.position,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz);if(d<.62&&Math.abs(A.y-B.y)<1){const k=Math.min(.04,(.62-d)/2),ux=d>.02?dx/d:1,uz=d>.02?dz/d:0,mb=L[j].st!==undefined,ma=L[i].st!==undefined;if(ma){A.x-=ux*k;A.z-=uz*k}if(mb){B.x+=ux*k;B.z+=uz*k}}}
 }catch(e){}return r0.apply(this,arguments)}}
