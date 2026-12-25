@@ -56,7 +56,7 @@ const EDEM_EVA_FINISH=(()=>{
   }else if(key==='pouch'||key==='collar'){
    patch='float evY=(vO.y-'+lo+')/'+span+';float evEdge=1.-smoothstep(.012,.035,abs(evY-.90));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.37,.14),evEdge*.60);';
   }else{
-   patch='float evY=(vO.y-'+lo+')/'+span+';float evA=atan(vO.x,vO.z);float evLine=.085+.018*sin(evA*10.);float evAA=clamp(length(fwidth(vO))*100.,0.,1.);float evVine=1.-smoothstep(.005,.014+evAA*.016,abs(evY-evLine));float evU=fract(evA*10./6.2831853)-.5;float evLeaf=1.-smoothstep(.8,1.,pow((evU-.16)/.14,2.)+pow((evY-evLine-.024)/.018,2.));float evTrim=1.-smoothstep(.004,.012,abs(evY-.030));float evGold=clamp(evVine+evLeaf+evTrim,0.,1.)*(1.-evAA*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.37,.13),evGold*.80);';
+   patch='float evY=(vO.y-'+lo+')/'+span+';float evA=atan(vO.x,vO.z);float evLine=.085+.018*sin(evA*10.);float evAA=clamp(length(fwidth(vO))*100.,0.,1.);float evVine=1.-smoothstep(.005,.014+evAA*.016,abs(evY-evLine));float evU=fract(evA*10./6.2831853)-.5;float evLeaf=1.-smoothstep(.8,1.,pow(abs((evU-.16)/.14),2.)+pow(abs((evY-evLine-.024)/.018),2.));float evTrim=1.-smoothstep(.004,.012,abs(evY-.030));float evGold=clamp(evVine+evLeaf+evTrim,0.,1.)*(1.-evAA*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.37,.13),evGold*.80);';
   }
   mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+marker);};
   mat.customProgramCacheKey=()=>cache()+'-eva-finish-'+key+'-'+age+'-'+lo+'-'+span;done.add(mat);
