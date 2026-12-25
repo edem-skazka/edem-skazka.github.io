@@ -24,10 +24,5 @@ function dokResidents(){const h=hero[G.act].p;DOK.W=INTR.filter(o=>o.k==='well'|
   if(Math.hypot(K.x,K.y)<.1&&!fight&&!G.car&&!G.train&&!G.brm&&!G.room&&!HOME.in&&!G.uw){if((DOK.idle+=.2)>75){DOK.idle=-200;dokSay('хочешь, покажу, куда идти? Вот дорога.',5);KMI.way()}}else if(DOK.idle>0)DOK.idle=0;
  }
 }catch(e){if(!DOK.er){DOK.er=String(e.stack||e);console.warn('лекарь',e)}}}}
-// плавность: в высоком полёте траву не рисуем; если пошли рывки, временно облегчает картинку
-{let last=0,base=null;const r0=PO.render;PO.render=function(){const now=performance.now();if(last&&G.st==='play'&&!document.hidden){const d=now-last;if(d>110&&d<3000)DOK.H.push(now)}last=now;DOK.H=DOK.H.filter(t=>now-t<20000);
- if(DOK.H.length>=8&&!DOK.lite){DOK.lite=now+60000;DOK.H=[];DOK.lag++;dokSay('заметил рывки и облегчил картинку на минуту.',120)}if(DOK.lite&&now>DOK.lite)DOK.lite=0;
- try{const h=hero[G.act].p,high=G.brm&&h.y-HT(h.x,h.z)>14,off=high||!!DOK.lite;if(off&&!base){base=GRS.map(g=>g.visible);for(const g of GRS)g.visible=false}else if(!off&&base){GRS.forEach((g,i)=>g.visible=base[i]);base=null}}catch(e){}
- return r0.apply(this,arguments)}}
 // что Создатель уже сделал: видно в его окне
-{const p0=sciP;sciP=function(){p0();const top=$('pn').querySelector('.box .it');if(!top)return;const d=document.createElement('p');d.style.cssText='margin:8px 4px;font-weight:800;font-size:14px';d.textContent=`Сам починил и помог: жителей ${DOK.fix}, подлечил ${DOK.heal}, дал отдохнуть ${DOK.calm}, убрал рывки ${DOK.lag}.`;top.after(d)}}
+{const p0=sciP;sciP=function(){p0();const top=$('pn').querySelector('.box .it');if(!top)return;const d=document.createElement('p');d.style.cssText='margin:8px 4px;font-weight:800;font-size:14px';d.textContent=`Сам починил и помог: жителей ${DOK.fix}, подлечил ${DOK.heal}, дал отдохнуть ${DOK.calm}.`;top.after(d)}}

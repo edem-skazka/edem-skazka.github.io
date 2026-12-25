@@ -34,7 +34,7 @@ function turboOn(t,quiet){const was=G.tb>0;G.tb=Math.max(G.tb,t);if(!was){tone(3
 function charge(k){return;if(G.tb>0)return;if(G.f.per==='turbo')k*=1.8;const o=G.tm;G.tm=Math.min(1,G.tm+k);if(o<1&&G.tm>=1){SF.win();say('turboready',2.2,'q');btns()}}
 function turbo(){if(G.st!=='play'||G.tm<1||G.cat)return;G.tm=0;turboOn(G.easy?7:5.5);btns()}
 let RBI=0;const RB=['#ff5a78','#ffb52e','#ffe85a','#6fe07a','#5fd0ff','#a98bff'];
-function turboTick(dt,h){G.tb=Math.max(0,G.tb-dt);const v=Math.hypot(h.v.x,h.v.z);if(h.run>.95&&!G.fly&&!h.air)charge(dt*.05);TBL+=((G.tb>0?1:0)-TBL)*Math.min(1,dt*6);$('T').hidden=true;$('tm').firstChild.style.transform=`scaleX(${G.tb>0?Math.min(1,G.tb/7):G.tm})`;$('tm').className=G.tb>0?'on':G.tm>=1?'full':'';
+function turboTick(dt,h){G.tb=Math.max(0,G.tb-dt);const v=Math.hypot(h.v.x,h.v.z);if(h.run>.95&&!G.fly&&!h.air)charge(dt*.05);TBL=0;$('T').hidden=true;$('tm').firstChild.style.transform=`scaleX(${G.tb>0?Math.min(1,G.tb/7):G.tm})`;$('tm').className=G.tb>0?'on':G.tm>=1?'full':'';
  if(G.tb>0&&v>4){for(let i=0;i<2;i++)burst(h.p.clone().add(V3(rnd(-.3,.3),rnd(.1,1),rnd(-.3,.3))),1,[RB[RBI++%6]],.5,.3,.24);if(!G.fly)for(const e of foes)if(!e.dead&&e.st!=='in'&&Math.hypot(e.g.position.x-h.p.x,e.g.position.z-h.p.z)<e.r+1&&!(e.rm>G.t)){e.rm=G.t+.5;hurtFoe(e,5,V3(h.v.x,0,h.v.z).normalize(),12)}}
  G.sp=h.run>.9&&!G.fly&&!(h.roll>0)?(G.sp<1?Math.min(1,G.sp+dt*.6):Math.min(G.f.per==='turbo'?2.2:1.5,G.sp+dt*(G.f.per==='turbo'?.3:.14))):Math.max(0,G.sp-dt*(h.air?.3:3))}
 // ---------- кувырок, колесо, сальто назад, рывок в воздухе ----------
