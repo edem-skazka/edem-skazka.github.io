@@ -2,7 +2,23 @@
 const EDEM_EVA_EXPRESSION=(()=>{
  const enabled=new URLSearchParams(location.search).get('art')!=='0';
  const states=new WeakMap(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
- function blink(t){if(t<0||t>=.30)return 0;return t<.105?smooth(t/.105):1-smooth((t-.105)/.195)}
+ function blink(t){if(t<0||t>=.255)return 0;const k=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};return t<.085?k(t/.085):1-k((t-.085)/.170)}
+ function eyeBehavior(a,dt,idle,aim){
+ const t=a.clock;
+ while(t>a.next+.255){
+  if(!a.second&&++a.count%5===0){a.second=true;a.next+=.34}
+  else{a.second=false;a.next=t+2.4+2.1*(.5+.5*Math.sin(a.count*2.399963))}
+ }
+ if(t>=a.lookAt){a.lookStep++;const q=a.lookStep*2.399963;
+  a.targetX=.075*Math.sin(q)+.022*Math.sin(q*2.7);
+  a.targetY=.038*Math.cos(q*1.17);
+  a.lookAt=t+.65+1.25*(.5+.5*Math.sin(q*.71));
+ }
+ const k=1-Math.exp(-dt*(idle?15:12));
+ a.x+=((aim+(idle?a.targetX:0))-a.x)*k;
+ a.y+=((idle?a.targetY:0)-a.y)*k;
+ return blink(t-a.next);
+}
  function prepare(root,meta,age){
   if(!enabled||states.has(root)||!meta.eyes||meta.eyes.length!==2)return;
   const eyes=meta.eyes,sep=Math.abs(eyes[0][0]-eyes[1][0]);if(!Number.isFinite(sep)||sep<.01)return;
@@ -29,19 +45,17 @@ const EDEM_EVA_EXPRESSION=(()=>{
     mat.customProgramCacheKey=()=>oldKey()+'-eva-gaze';
    }
   });
-  states.set(root,{targets,gaze,t:null,next:2.8,clock:0,x:0,y:0,yaw:null});
+  states.set(root,{targets,gaze,t:null,next:2.8,clock:0,x:0,y:0,yaw:null,count:0,second:false,lookAt:0,lookStep:0,targetX:0,targetY:0,headQ:new T3.Quaternion(),headE:new T3.Euler()});
  }
  function tick(m,h,i,time,active){
   if(!enabled||!m||!m.root)return;
   const a=states.get(m.root);if(!a)return;
   const dt=a.t===null?0:clamp(time-a.t,0,.1);a.t=time;a.clock+=dt;
-  const t=a.clock;if(t>a.next+.30)a.next=t+2.5+1.8*(.5+.5*Math.sin(t*1.73));
-  const close=blink(t-a.next);for(const mesh of a.targets)mesh.morphTargetInfluences[0]=close;
+  const t=a.clock;
   const yaw=Number.isFinite(h.yaw)?h.yaw:0,dy=a.yaw===null?0:Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw));a.yaw=yaw;
   const speed=Math.hypot(h.v?.x||0,h.v?.z||0),idle=active&&speed<.45,aim=active?clamp(dy/Math.max(dt,.016)*.035,-.13,.13):0;
-  const x=aim+(idle?.075*Math.sin(t*.91)+.035*Math.sin(t*1.63):0),y=idle?.045*Math.sin(t*.67):0,k=1-Math.exp(-dt*12);
-  a.x+=(x-a.x)*k;a.y+=(y-a.y)*k;a.gaze.value.set(a.x,a.y);
-  if(idle&&m.bones?.head){const q=new T3.Quaternion().setFromEuler(new T3.Euler(-a.y*.40,a.x*.32,.012*Math.sin(t*.76)));m.bones.head.quaternion.multiply(q)}
+  const close=eyeBehavior(a,dt,idle,aim);for(const mesh of a.targets)mesh.morphTargetInfluences[0]=close;a.gaze.value.set(a.x,a.y);
+  if(idle&&m.bones?.head){a.headE.set(-a.y*.40,a.x*.32,.012*Math.sin(t*.76));a.headQ.setFromEuler(a.headE);m.bones.head.quaternion.multiply(a.headQ)}
  }
  return {enabled,prepare,tick,blink,states};
 })();
