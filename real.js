@@ -60,7 +60,7 @@ function rhWiz(m){const g=m.root,was=new Set(g.children);for(const n of RH9.name
  g.position.copy(p0);g.quaternion.copy(q0);g.scale.copy(s0);return out}
 const rhGrey=['top','sk','leg','sh'];
 function rhDress(m,i,H){const f=(typeof TNT==='function'?TNT(i,G.fit[i]):0)||FL(i)[G.fit[i]]||{};
- if(m.nm==='eva'&&typeof EDEM_EVA_FINISH!=='undefined')EDEM_EVA_FINISH.wear(m,f);
+ if(m.nm==='eva'&&typeof EDEM_EVA_FINISH!=='undefined'){m.referenceFit=G.fit[i]===0;EDEM_EVA_FINISH.wear(m,f);}
  for(const k in m.cloth){const c=m.cloth[k],col=f.wiz?0:k==='stocking'||k==='trousers'||k==='denim'?f.leg||(k!=='stocking'&&f.sk):k==='boot'?f.sh:c.y>m.P.hips[1]?f.top:f.sk;if(m.nm==='eva'&&Number(m.age)===1&&G.fit[i]===0&&!f.wiz&&new URLSearchParams(location.search).get('art')!=='0')c.mat.color.copy(c.o);else if(col)c.mat.color.set(col);else c.mat.color.copy(c.o)}
  if(f.wiz&&!m.wiz&&window.WIZ&&/paul|arin|eva|adam|agn/.test(m.nm))m.wiz=rhWiz(m);for(const o of m.wiz||[])o.visible=!!f.wiz;
  // украшения прежнего наряда (короны, крылья, шапки) переносим на новую фигуру

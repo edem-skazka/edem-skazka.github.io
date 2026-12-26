@@ -59,6 +59,76 @@ const EDEM_EVA_FINISH=(()=>{
    if(o){list.push(o);break}
   }
  }
+
+ function vestRadius(segments,cx,cz,dx,dz,base,limit){
+ let best=0;
+ for(const seg of segments){
+  const ax=seg[0]-cx,az=seg[1]-cz,bx=seg[2]-cx,bz=seg[3]-cz,ex=bx-ax,ez=bz-az;
+  const det=dx*ez-dz*ex;if(Math.abs(det)<1e-9)continue;
+  const t=(ax*ez-az*ex)/det,u=(ax*dz-az*dx)/det;
+  if(t>0&&t<limit&&u>=-1e-6&&u<=1.000001)best=Math.max(best,t);
+ }
+ return best>0?best:base;
+}
+ function vestSlice(tris,y){
+ const seg=[];
+ for(const tri of tris){
+  if(y<tri.lo||y>tri.hi)continue;
+  const q=[];
+  for(let i=0;i<3;i++){
+   const a=tri.p[i],b=tri.p[(i+1)%3];
+   if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y)){
+    const t=(y-a[1])/(b[1]-a[1]);q.push([a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]);
+   }
+  }
+  if(q.length===2)seg.push([q[0][0],q[0][1],q[1][0],q[1][1]]);
+ }
+ return seg;
+}
+ function makeReferenceVest(root,src,meta){
+  if(!src||!src.skeleton)return null;
+  const H=meta.h,P=meta.joints,hip=P.hips[1],neck=P.neck[1],g=src.geometry,p=g.attributes.position,ix=g.index;
+  if(!p||!ix||neck-hip<H*.15)return null;
+  const lo=hip-H*.058,hi=neck-H*.025,cx=0,cz=P.chest[2]+H*.004,tri=[];
+  for(let i=0;i<ix.count;i+=3){
+   const q=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)].map(k=>[p.getX(k),p.getY(k),p.getZ(k)]);
+   const a=Math.min(...q.map(v=>v[1])),b=Math.max(...q.map(v=>v[1]));
+   if(b>=lo&&a<=hi)tri.push({p:q,lo:a,hi:b});
+  }
+  if(!tri.length)return null;
+  const R=24,C=48,slices=Array.from({length:65},(_,i)=>vestSlice(tri,lo+(hi-lo)*i/64));
+  const pos=[],uv=[],inds=[],weights=[],bones=[];
+  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  for(let j=0;j<=R;j++){
+   const v=j/R,gap=.19+.20*(1-v)*(1-v);
+   for(let i=0;i<=C;i++){
+    const u=i/C,a=gap+(Math.PI*2-2*gap)*u,dx=Math.sin(a),dz=Math.cos(a);
+    const arm=Math.pow(Math.abs(dx),5),top=hi-H*.092*arm,y=lo+(top-lo)*v;
+    const f=Math.max(0,Math.min(64,(y-lo)/(hi-lo)*64)),k=Math.min(63,Math.floor(f)),t=f-k;
+    const base=H*(.066+.020*(1-v))*(.88+.12*Math.abs(dx));
+    const r0=vestRadius(slices[k],cx,cz,dx,dz,base,H*.19),r1=vestRadius(slices[k+1],cx,cz,dx,dz,base,H*.19);
+    const r=r0+(r1-r0)*t+H*.009;
+    pos.push(cx+dx*r,y,cz+dz*r);uv.push(u,v);
+    const w=smooth((y-hip)/(Math.max(.01,P.chest[1]-hip)));bones.push(0,1,0,0);weights.push(1-w,w,0,0);
+    if(j<R&&i<C){const n=j*(C+1)+i;inds.push(n,n+1,n+C+1,n+1,n+C+2,n+C+1)}
+   }
+  }
+  const meshGeo=new T3.BufferGeometry();meshGeo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));meshGeo.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));meshGeo.setAttribute('skinIndex',new T3.Uint16BufferAttribute(bones,4));meshGeo.setAttribute('skinWeight',new T3.Float32BufferAttribute(weights,4));meshGeo.setIndex(inds);meshGeo.computeVertexNormals();meshGeo.computeBoundingSphere();
+  const mat=new T3.MeshStandardMaterial({color:0x527da6,roughness:.85,side:T3.DoubleSide,defines:{NOSNOW:1}});
+  mat.onBeforeCompile=s=>{
+   s.vertexShader='varying vec2 evVestUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nevVestUv=uv;');
+   s.fragmentShader='varying vec2 evVestUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 e=evVestUv;float edge=min(e.x,1.-e.x),aa=max(fwidth(e.y),fwidth(e.x));
+   float trim=1.-smoothstep(.004,.010+aa,min(abs(edge-.012),abs(e.y-.017)));
+   float vine=1.-smoothstep(.003,.009+aa,abs(edge-(.034+.009*sin(e.y*62.))));
+   float leafY=fract(e.y*12.)-.5,leafX=(edge-.045-.010*sin(e.y*62.))/.017;
+   vec2 leaf=vec2(leafX,leafY*3.);float leaves=1.-smoothstep(.72,1.05,dot(leaf,leaf));
+   float gold=clamp(trim+vine*.75+leaves*.9,0.,1.)*(1.-smoothstep(.013,.05,aa));
+   float fabric=sin(e.x*1800.)*sin(e.y*1100.);diffuseColor.rgb*=1.+fabric*.045*(1.-smoothstep(.0004,.002,aa));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.40,.14),gold*.87);`);
+  };mat.customProgramCacheKey=()=> 'eva-reference-vest-20261226';
+  const mesh=new T3.SkinnedMesh(meshGeo,mat);mesh.name='Eva blue embroidered vest';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);mesh.bind(src.skeleton,src.bindMatrix.clone());return mesh;
+ }
  function decorate(root,age,meta){
   if(!enabled||pieces.has(root))return;
   const list=[];pieces.set(root,list);
@@ -67,6 +137,7 @@ const EDEM_EVA_FINISH=(()=>{
   const gem=new T3.MeshStandardMaterial({color:0x214e9a,metalness:.22,roughness:.23,emissive:0x102348,emissiveIntensity:.07});
   const find=k=>root.children.find(o=>o.isSkinnedMesh&&o.name===k);
   const chest=find(age===1?'dress':age===2?'tunic':'vest');
+  if(age===1){const vest=makeReferenceVest(root,chest,meta);if(vest){vest.userData.evaReferenceOnly=true;list.push(vest)}}
   if(chest){
    const id=anchor(chest,0,H*.765,H),r=H*.013;
    if(id>=0){
@@ -104,6 +175,6 @@ const EDEM_EVA_FINISH=(()=>{
   mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';let extra='';if(key==='hair'&&s.fragmentShader.includes('varying vec4 vC;'))extra=silk;else if(['dress','tunic','vest','boot','pouch'].includes(key))extra=stitch;if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+extra+'\n'+marker);};
   mat.customProgramCacheKey=()=>cache()+'-eva-finish-'+key+'-'+age+'-'+lo+'-'+span;done.add(mat);
  }
- function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz}
+ function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz&&(!o.userData.evaReferenceOnly||m.referenceFit!==false)}
  return {enabled,decorate,finish,wear,anchor};
 })();
