@@ -89,11 +89,18 @@ const EDEM_EVA_FINISH=(()=>{
   if(!src||!src.skeleton)return null;
   const H=meta.h,P=meta.joints,hip=P.hips[1],neck=P.neck[1],g=src.geometry,p=g.attributes.position,ix=g.index;
   if(!p||!ix||neck-hip<H*.15)return null;
-  const lo=hip-H*.058,hi=neck-H*.025,cx=0,cz=P.chest[2]+H*.004,tri=[];
-  for(let i=0;i<ix.count;i+=3){
-   const q=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)].map(k=>[p.getX(k),p.getY(k),p.getZ(k)]);
-   const a=Math.min(...q.map(v=>v[1])),b=Math.max(...q.map(v=>v[1]));
-   if(b>=lo&&a<=hi)tri.push({p:q,lo:a,hi:b});
+  const lo=hip-H*.058,hi=neck-H*.010,cx=0,cz=P.chest[2]+H*.004,tri=[];
+  // Fit to the shirt as well as the dress: the latter stops below the shoulder.
+  const shirt=root.children.find(o=>o.isSkinnedMesh&&o.name==='shirt');
+  for(const part of [src,shirt]){
+   if(!part)continue;const qg=part.geometry,qp=qg.attributes.position,qi=qg.index;if(!qp||!qi)continue;
+   for(let i=0;i<qi.count;i+=3){
+    const q=[qi.getX(i),qi.getX(i+1),qi.getX(i+2)].map(k=>[qp.getX(k),qp.getY(k),qp.getZ(k)]);
+    const a=Math.min(...q.map(v=>v[1])),b=Math.max(...q.map(v=>v[1]));
+    if(b<lo||a>hi)continue;
+    if(part===shirt&&(b<hip+H*.09||q.every(v=>Math.abs(v[0])>H*.12)))continue;
+    tri.push({p:q,lo:a,hi:b});
+   }
   }
   if(!tri.length)return null;
   const R=24,C=48,slices=Array.from({length:65},(_,i)=>vestSlice(tri,lo+(hi-lo)*i/64));
@@ -103,11 +110,11 @@ const EDEM_EVA_FINISH=(()=>{
    const v=j/R,gap=.19+.20*(1-v)*(1-v);
    for(let i=0;i<=C;i++){
     const u=i/C,a=gap+(Math.PI*2-2*gap)*u,dx=Math.sin(a),dz=Math.cos(a);
-    const arm=Math.pow(Math.abs(dx),5),top=hi-H*.092*arm,y=lo+(top-lo)*v;
+    const arm=Math.pow(Math.abs(dx),5),top=hi-H*.078*arm,y=lo+(top-lo)*v;
     const f=Math.max(0,Math.min(64,(y-lo)/(hi-lo)*64)),k=Math.min(63,Math.floor(f)),t=f-k;
-    const base=H*(.066+.020*(1-v))*(.88+.12*Math.abs(dx));
-    const r0=vestRadius(slices[k],cx,cz,dx,dz,base,H*.19),r1=vestRadius(slices[k+1],cx,cz,dx,dz,base,H*.19);
-    const r=r0+(r1-r0)*t+H*.009;
+    const base=H*(.071+.020*(1-v))*(.88+.12*Math.abs(dx));
+    const r0=vestRadius(slices[k],cx,cz,dx,dz,base,H*.135),r1=vestRadius(slices[k+1],cx,cz,dx,dz,base,H*.135);
+    const r=Math.max(base*.95,r0+(r1-r0)*t)+H*.012;
     pos.push(cx+dx*r,y,cz+dz*r);uv.push(u,v);
     const w=smooth((y-hip)/(Math.max(.01,P.chest[1]-hip)));bones.push(0,1,0,0);weights.push(1-w,w,0,0);
     if(j<R&&i<C){const n=j*(C+1)+i;inds.push(n,n+1,n+C+1,n+1,n+C+2,n+C+1)}

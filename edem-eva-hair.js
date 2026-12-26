@@ -12,10 +12,10 @@ const EDEM_EVA_HAIR=(()=>{
  const x=Math.sin(a)*H*(.036+.060*spread+spec.layer*.009*spread)+wave;
  const z=Math.cos(a)*H*(.033+.052*spread+spec.layer*.009*spread)+H*.022+Math.cos(t*Math.PI*7.8+phase)*H*.006*spread;
  const root=Math.max(.08,Math.min(1,t/.16)),tip=Math.max(.045,Math.min(1,(1-t)*10));
- const radius=H*(.009+spec.thick*.004)*root*tip;
+ const radius=H*(spec.accent?.0032:.008+spec.thick*.003)*root*tip;
  return [x,y,z,radius];
 }
- function curlSpecs(){const a=[];for(let i=0;i<26;i++){const th=.82+(Math.PI*2-1.64)*i/25;a.push({a:th,phase:i*2.39996,length:.24+.075*(.5+.5*Math.sin(i*2.3)),thick:.5+.5*Math.cos(i*3.2),layer:i%2})}return a}
+ function curlSpecs(){const a=[];for(let i=0;i<26;i++){const th=.82+(Math.PI*2-1.64)*i/25,phase=i*2.39996,length=.24+.075*(.5+.5*Math.sin(i*2.3));a.push({a:th,phase,length,thick:.5+.5*Math.cos(i*3.2),layer:i%2,accent:false});if(i%2===0)a.push({a:th+.055,phase:phase+.27,length:length-.015,thick:.3,layer:1.6,accent:true})}return a}
  function replaceLengths(m,meta){
   const g=m.geometry,p=g.attributes.position,neck=meta.joints.neck[1],H=meta.h,head=meta.joints.head;
   const keys=['position','normal','ao','cd','tg','skinIndex','skinWeight'],sizes=[3,3,1,4,3,4,4],A=keys.map(k=>g.attributes[k]);if(!g.index||A.some((a,i)=>!a||a.itemSize!==sizes[i]))return false;
@@ -24,15 +24,15 @@ const EDEM_EVA_HAIR=(()=>{
   const src=g.index.array,cut=neck+H*.010;
   for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2];if(Math.min(p.getY(a),p.getY(b),p.getY(c))>=cut)index.push(vertex(a),vertex(b),vertex(c))}
   if(index.length<300)return false;
-  const segments=48,sides=8;
   for(const sp of curlSpecs()){
+   const segments=sp.accent?32:48,sides=sp.accent?5:8;
    const start=data[0].length/3;
    for(let j=0;j<=segments;j++){
     const t=j/segments,q=curlPath(sp,t,H,neck,head[1]),a=curlPath(sp,Math.max(0,t-.001),H,neck,head[1]),b=curlPath(sp,Math.min(1,t+.001),H,neck,head[1]);
     const tangent=new T3.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),u=new T3.Vector3(0,0,1).cross(tangent).normalize(),v=new T3.Vector3().crossVectors(tangent,u).normalize();
     const w=1-sm((neck+H*.025-q[1])/(H*.18));
     for(let k=0;k<=sides;k++){const phi=k/sides*Math.PI*2,n=new T3.Vector3().addScaledVector(u,Math.cos(phi)).addScaledVector(v,Math.sin(phi));
-     data[0].push(q[0]+n.x*q[3],q[1]+n.y*q[3],q[2]+n.z*q[3]);data[1].push(n.x,n.y,n.z);data[2].push(.70+.25*Math.sin(phi*.5));data[3].push(k/sides,t,(sp.phase%6.283)/6.283,100);data[4].push(tangent.x,tangent.y,tangent.z);data[5].push(2,1,0,0);data[6].push(w,1-w,0,0);
+     data[0].push(q[0]+n.x*q[3],q[1]+n.y*q[3],q[2]+n.z*q[3]);data[1].push(n.x,n.y,n.z);data[2].push(.70+.25*Math.sin(phi*.5));data[3].push(k/sides,t,(sp.phase%6.283)/6.283,sp.accent?96:100);data[4].push(tangent.x,tangent.y,tangent.z);data[5].push(2,1,0,0);data[6].push(w,1-w,0,0);
      if(j<segments&&k<sides){const i=start+j*(sides+1)+k;index.push(i,i+1,i+sides+1,i+1,i+sides+2,i+sides+1)}
     }
    }
