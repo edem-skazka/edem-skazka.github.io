@@ -89,7 +89,7 @@ const EDEM_EVA_FINISH=(()=>{
   if(!src||!src.skeleton)return null;
   const H=meta.h,P=meta.joints,hip=P.hips[1],neck=P.neck[1],g=src.geometry,p=g.attributes.position,ix=g.index;
   if(!p||!ix||neck-hip<H*.15)return null;
-  const lo=hip-H*.058,hi=neck-H*.010,cx=0,cz=P.chest[2]+H*.004,tri=[];
+  const lo=hip-H*.075,hi=neck-H*.010,cx=0,cz=P.chest[2]+H*.004,tri=[];
   // Fit to the shirt as well as the dress: the latter stops below the shoulder.
   const shirt=root.children.find(o=>o.isSkinnedMesh&&o.name==='shirt');
   for(const part of [src,shirt]){
@@ -107,30 +107,30 @@ const EDEM_EVA_FINISH=(()=>{
   const pos=[],uv=[],inds=[],weights=[],bones=[];
   const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
   for(let j=0;j<=R;j++){
-   const v=j/R,gap=.19+.20*(1-v)*(1-v);
+   const v=j/R,gap=.25+.26*(1-v)*(1-v);
    for(let i=0;i<=C;i++){
     const u=i/C,a=gap+(Math.PI*2-2*gap)*u,dx=Math.sin(a),dz=Math.cos(a);
     const arm=Math.pow(Math.abs(dx),5),top=hi-H*.078*arm,y=lo+(top-lo)*v;
     const f=Math.max(0,Math.min(64,(y-lo)/(hi-lo)*64)),k=Math.min(63,Math.floor(f)),t=f-k;
-    const base=H*(.071+.020*(1-v))*(.88+.12*Math.abs(dx));
+    const base=H*(.067+.026*(1-v)*(1-v))*(.88+.12*Math.abs(dx));
     const r0=vestRadius(slices[k],cx,cz,dx,dz,base,H*.135),r1=vestRadius(slices[k+1],cx,cz,dx,dz,base,H*.135);
-    const r=Math.max(base*.95,r0+(r1-r0)*t)+H*.012;
+    const r=Math.max(base*.95,r0+(r1-r0)*t)+H*(.007+.007*(1-v)*(1-v));
     pos.push(cx+dx*r,y,cz+dz*r);uv.push(u,v);
     const w=smooth((y-hip)/(Math.max(.01,P.chest[1]-hip)));bones.push(0,1,0,0);weights.push(1-w,w,0,0);
     if(j<R&&i<C){const n=j*(C+1)+i;inds.push(n,n+1,n+C+1,n+1,n+C+2,n+C+1)}
    }
   }
   const meshGeo=new T3.BufferGeometry();meshGeo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));meshGeo.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));meshGeo.setAttribute('skinIndex',new T3.Uint16BufferAttribute(bones,4));meshGeo.setAttribute('skinWeight',new T3.Float32BufferAttribute(weights,4));meshGeo.setIndex(inds);meshGeo.computeVertexNormals();meshGeo.computeBoundingSphere();
-  const mat=new T3.MeshStandardMaterial({color:0x527da6,roughness:.85,side:T3.DoubleSide,defines:{NOSNOW:1}});
+  const mat=new T3.MeshStandardMaterial({color:0x55799d,roughness:.87,side:T3.DoubleSide,defines:{NOSNOW:1}});
   mat.onBeforeCompile=s=>{
    s.vertexShader='varying vec2 evVestUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nevVestUv=uv;');
    s.fragmentShader='varying vec2 evVestUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 e=evVestUv;float edge=min(e.x,1.-e.x),aa=max(fwidth(e.y),fwidth(e.x));
    float trim=1.-smoothstep(.0015,.004+aa,min(abs(edge-.007),abs(e.y-.012)));
-   float vine=1.-smoothstep(.001,.003+aa,abs(edge-(.018+.004*sin(e.y*88.))));
+   float vine=1.-smoothstep(.001,.003+aa,abs(edge-(.018+.004*sin(e.y*88.))));float hemVine=1.-smoothstep(.002,.005+aa,abs(e.y-(.037+.008*sin(e.x*96.))));
    float leafY=fract(e.y*19.)-.5,leafX=(edge-.022-.004*sin(e.y*88.))/.006;
    vec2 leaf=vec2(leafX,leafY*4.);float leaves=1.-smoothstep(.72,1.05,dot(leaf,leaf));
-   float gold=clamp(trim+vine*.75+leaves*.9,0.,1.)*(1.-smoothstep(.013,.05,aa));
+   float gold=clamp(trim+vine*.75+leaves*.9+hemVine*.8,0.,1.)*(1.-smoothstep(.013,.05,aa));
    float fabric=sin(e.x*1800.)*sin(e.y*1100.);diffuseColor.rgb*=1.+fabric*.045*(1.-smoothstep(.0004,.002,aa));
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.32,.105),gold*.72);`);
   };mat.customProgramCacheKey=()=> 'eva-reference-vest-20261226';
@@ -153,7 +153,7 @@ const EDEM_EVA_FINISH=(()=>{
   }
 
   if(chest){
-   const id=anchor(chest,0,H*.765,H),r=H*.013;
+   const id=anchor(chest,0,age===1?meta.joints.neck[1]-H*.067:H*.765,H),r=H*.0105;
    if(id>=0){
     const base=new T3.SphereGeometry(1,12,8);base.scale(r,r*.88,r*.28);
     const stone=new T3.SphereGeometry(1,12,8);stone.scale(r*.54,r*.60,r*.36);

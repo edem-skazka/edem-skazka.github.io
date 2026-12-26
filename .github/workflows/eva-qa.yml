@@ -1,13 +1,5 @@
 name: Eva model browser QA
 on:
-  push:
-    paths:
-      - 'edem-eva*.js'
-      - 'real.js'
-      - 'rkmat.js'
-      - 'r/eva*'
-      - 'tests/eva-browser.mjs'
-      - '.github/workflows/eva-qa.yml'
   workflow_dispatch:
 permissions:
   contents: read

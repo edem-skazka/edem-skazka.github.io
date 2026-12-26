@@ -5,17 +5,29 @@ const EDEM_EVA_HAIR=(()=>{
  function profile(age,H,neck,lo){return (x,y,z)=>{const t=cl((y-lo)/Math.max(.08,neck-lo)),w=1-sm((t-.60)/.40);if(age<3){const cx=H*(-.045-.023*t),cz=H*(.106-.018*t),k=1+.23*w;return [cx+(x-cx)*k+H*.004*w*Math.sin(t*5),y,cz+(z-cz)*k]}const k=1+.07*w;return [x*k,y,z-.008*H*w]}}
  function levels(g,neck){const cd=g.attributes.cd,p=g.attributes.position,ix=g.index;if(!cd||!ix)return null;const src=ix.array,bins=[[],[],[]],keep=new Set();for(let i=0;i<p.count;i++)if(cd.getW(i)>1||p.getY(i)<neck)keep.add(cd.getZ(i));for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2],seed=cd.getZ(a),core=keep.has(seed);const h=Math.imul((seed*16777216)|0,0x45d9f3b)>>>0,r=h/4294967296;const k=core||r<.48?0:r<.74?1:2;bins[k].push(a,b,c)}const out=new src.constructor(src.length);let n=0;const counts=[];for(const bin of bins){out.set(bin,n);n+=bin.length;counts.push(n)}g.setIndex(new T3.BufferAttribute(out,1));return counts}
 
- function curlPath(spec,t,H,neck,headY){
- const a=spec.a,phase=spec.phase;
- const s=Math.min(1,t/.27),spread=s*s*(3-2*s),wave=Math.sin(t*Math.PI*7.8+phase)*H*.009*spread;
- const y=headY+H*.093-(headY+H*.093-(neck-H*spec.length))*t;
- const x=Math.sin(a)*H*(.036+.060*spread+spec.layer*.009*spread)+wave;
- const z=Math.cos(a)*H*(.033+.052*spread+spec.layer*.009*spread)+H*.022+Math.cos(t*Math.PI*7.8+phase)*H*.006*spread;
- const root=Math.max(.08,Math.min(1,t/.16)),tip=Math.max(.045,Math.min(1,(1-t)*10));
- const radius=H*(spec.accent?.0032:.008+spec.thick*.003)*root*tip;
- return [x,y,z,radius];
-}
- function curlSpecs(){const a=[];for(let i=0;i<26;i++){const th=.82+(Math.PI*2-1.64)*i/25,phase=i*2.39996,length=.24+.075*(.5+.5*Math.sin(i*2.3));a.push({a:th,phase,length,thick:.5+.5*Math.cos(i*3.2),layer:i%2,accent:false});if(i%2===0)a.push({a:th+.055,phase:phase+.27,length:length-.015,thick:.3,layer:1.6,accent:true})}return a}
+ function curlPath(sp,t,H,neck,headY){
+  // Swept roots converge into the side part, then open into alternating S waves.
+  const p=sp.a,side=Math.sin(p)<0?-1:1,front=Math.max(0,Math.cos(p)),back=Math.max(0,-Math.cos(p));
+  const k=sm(t/.31),fall=sm((t-.19)/.38),wave=sm((t-.23)/.22);
+  const y=headY+H*(.102-.014*front)-(headY+H*(.102-.014*front)-(neck-H*sp.length))*t;
+  const phase=sp.phase+t*(6.7+sp.freq)*Math.PI;
+  const angle=p+side*.16*(1-k)+.10*Math.sin(phase)*wave;
+  const rx=H*(.041+.045*k+.012*fall+sp.layer*.007*k);
+  const rz=H*(.031+.044*k+.009*fall+sp.layer*.007*k);
+  const x=Math.sin(angle)*rx+side*H*.008*fall+Math.sin(phase)*H*(.012+.004*front)*wave;
+  const z=H*.022+Math.cos(angle)*rz+H*(.028*front-.020*back)*fall+Math.cos(phase)*H*.009*wave;
+  const root=.12+.88*sm(t/.16),tip=.055+.945*sm((1-t)/.17);
+  const radius=H*(sp.accent?.0025:.0065+sp.thick*.0032)*root*tip*(.93+.07*Math.cos(phase));
+  return [x,y,z,radius];
+ }
+ function curlSpecs(){
+  const out=[];for(let i=0;i<32;i++){
+   const a=.70+(Math.PI*2-1.40)*i/31,front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));
+   const phase=i*2.399963,len=.225+.065*back+.032*front+.030*Math.sin(i*1.81);
+   out.push({a,phase,length:len,thick:.5+.5*Math.cos(i*2.7),layer:i%2,freq:.45*Math.sin(i),accent:false});
+   if(i%2===0)out.push({a:a+.035,phase:phase+.20,length:len-.012,thick:.25,layer:1.6,freq:.45*Math.sin(i),accent:true});
+  }return out;
+ }
  function replaceLengths(m,meta){
   const g=m.geometry,p=g.attributes.position,neck=meta.joints.neck[1],H=meta.h,head=meta.joints.head;
   const keys=['position','normal','ao','cd','tg','skinIndex','skinWeight'],sizes=[3,3,1,4,3,4,4],A=keys.map(k=>g.attributes[k]);if(!g.index||A.some((a,i)=>!a||a.itemSize!==sizes[i]))return false;
@@ -25,14 +37,14 @@ const EDEM_EVA_HAIR=(()=>{
   for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2];if(Math.min(p.getY(a),p.getY(b),p.getY(c))>=cut)index.push(vertex(a),vertex(b),vertex(c))}
   if(index.length<300)return false;
   for(const sp of curlSpecs()){
-   const segments=sp.accent?32:48,sides=sp.accent?5:8;
+   const segments=sp.accent?36:56,sides=sp.accent?5:8;
    const start=data[0].length/3;
    for(let j=0;j<=segments;j++){
     const t=j/segments,q=curlPath(sp,t,H,neck,head[1]),a=curlPath(sp,Math.max(0,t-.001),H,neck,head[1]),b=curlPath(sp,Math.min(1,t+.001),H,neck,head[1]);
     const tangent=new T3.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),u=new T3.Vector3(0,0,1).cross(tangent).normalize(),v=new T3.Vector3().crossVectors(tangent,u).normalize();
     const w=1-sm((neck+H*.025-q[1])/(H*.18));
     for(let k=0;k<=sides;k++){const phi=k/sides*Math.PI*2,n=new T3.Vector3().addScaledVector(u,Math.cos(phi)).addScaledVector(v,Math.sin(phi));
-     data[0].push(q[0]+n.x*q[3],q[1]+n.y*q[3],q[2]+n.z*q[3]);data[1].push(n.x,n.y,n.z);data[2].push(.70+.25*Math.sin(phi*.5));data[3].push(k/sides,t,(sp.phase%6.283)/6.283,sp.accent?96:100);data[4].push(tangent.x,tangent.y,tangent.z);data[5].push(2,1,0,0);data[6].push(w,1-w,0,0);
+     data[0].push(q[0]+n.x*q[3]*(1+.14*Math.cos(phi*3)),q[1]+n.y*q[3]*(1+.14*Math.cos(phi*3)),q[2]+n.z*q[3]*(1+.14*Math.cos(phi*3)));data[1].push(n.x,n.y,n.z);data[2].push(.70+.25*Math.sin(phi*.5));data[3].push(k/sides,t,(sp.phase%6.283)/6.283,sp.accent?96:100);data[4].push(tangent.x,tangent.y,tangent.z);data[5].push(2,1,0,0);data[6].push(w,1-w,0,0);
      if(j<segments&&k<sides){const i=start+j*(sides+1)+k;index.push(i,i+1,i+sides+1,i+1,i+sides+2,i+sides+1)}
     }
    }

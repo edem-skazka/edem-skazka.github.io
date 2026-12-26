@@ -15,7 +15,7 @@ const EDEM_EVA=(()=>{
  const bridge=bell(X,0,.16)*bell(Y,-.13,.36)*front;
  const mouth=bell(A,.32,.16)*bell(Y,-.99,.20)*front;
  const chin=bell(X,0,.40)*bell(Y,-1.37,.30)*front;
- return [x+sep*(Math.sign(x)*(.032*cheek)-X*.027*jaw),y+sep*(.022*cheek+.027*mouth+.018*chin),z+sep*(.055*cheek-.022*nose-.015*bridge+.016*chin)];
+ return [x+sep*(Math.sign(x)*(.065*cheek)-X*.045*jaw),y+sep*(.040*cheek+.042*mouth+.030*chin),z+sep*(.085*cheek-.046*nose-.025*bridge+.026*chin)];
 }
  function sculpt(meta,age,key){
   const eyes=meta.eyes,H=meta.joints.head,ey=(eyes[0][1]+eyes[1][1])/2,ez=(eyes[0][2]+eyes[1][2])/2,sep=Math.abs(eyes[0][0]-eyes[1][0]),a=age===1?1:age===2?.75:.45;
@@ -42,8 +42,8 @@ const EDEM_EVA=(()=>{
    vec2 evLipQ=vec2(evS.x/.55,(evS.y+.99)/.24);float evLip=1.-smoothstep(.35,1.25,dot(evLipQ,evLipQ));
    vec2 evEyeQ=vec2((abs(evS.x)-.52)/.48,evS.y/.33);float evEye=1.-smoothstep(.35,1.20,dot(evEyeQ,evEyeQ));
    vec2 evNoseQ=vec2(evS.x/.24,(evS.y+.45)/.20);float evNostril=1.-smoothstep(.30,1.15,dot(evNoseQ,evNoseQ));
-   float evProtect=max(evLip,max(evEye,evNostril));float evSoft=evFace*(1.-.92*evProtect)*.46;
-   float evLum=dot(diffuseColor.rgb,vec3(.299,.587,.114));vec3 evBase=vec3(.67,.40,.29)*mix(.89,1.13,smoothstep(.12,.60,evLum));
+   float evProtect=max(evLip,max(evEye,evNostril));float evSoft=evFace*(1.-.92*evProtect)*.62;
+   float evLum=dot(diffuseColor.rgb,vec3(.299,.587,.114));vec3 evBase=vec3(.68,.43,.33)*mix(.92,1.10,smoothstep(.12,.60,evLum));
    diffuseColor.rgb=mix(diffuseColor.rgb,evBase,evSoft);
   }`);
   const anchor='smoothstep(.12,.62,vA));';
