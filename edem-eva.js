@@ -19,7 +19,7 @@ const EDEM_EVA=(()=>{
 }
  function sculpt(meta,age,key){
   const eyes=meta.eyes,H=meta.joints.head,ey=(eyes[0][1]+eyes[1][1])/2,ez=(eyes[0][2]+eyes[1][2])/2,sep=Math.abs(eyes[0][0]-eyes[1][0]),a=age===1?1:age===2?.75:.45;
-  const r=sep*.49,scale=(age===1?.13:.24)*a;
+  const r=sep*.49,scale=(age===1?.19:.24)*a;
   return (x,y,z)=>{
    let X=x,Y=y,Z=z;
    for(const c of eyes){const dx=x-c[0],dy=y-c[1],dz=z-c[2],d=Math.hypot(dx,dy,dz*.62),w=1-smooth((d-r*.60)/(r*.40));X+=dx*scale*w;Y+=dy*scale*w;Z+=dz*scale*.40*w;}
@@ -36,12 +36,14 @@ const EDEM_EVA=(()=>{
   const marker='#include <color_fragment>';
   if(!source.includes(marker)||!source.includes('float skn('))return source;
   const y=center[1].toFixed(6),z=center[2].toFixed(6),s=sep.toFixed(6),strength=age===1?'.19':age===2?'.15':'.12';
+  if(age===1)source=source.replace('*.00016+','*.000045+').replace('*.000065+','*.000020+').replace('*.00024;','*.000070;').replace('mix(.42,1.,smoothstep(.18,.62,vA))','mix(.68,1.,smoothstep(.18,.62,vA))').replace('vec3(.20,.10,.10),vec3(1.)','vec3(.52,.40,.36),vec3(1.)').replace('(skn(vO*700.)-.5)*.16','(skn(vO*700.)-.5)*.045');
   return source.replace(marker,marker+`\n{vec3 evF=(vO-vec3(0.,${y},${z}))/${s};float evFront=smoothstep(-.38,.12,evF.z);vec2 evC=vec2((abs(evF.x)-.68)/.32,(evF.y+.48)/.27);vec2 evN=vec2(evF.x/.20,(evF.y+.38)/.25);float evCheek=exp(-dot(evC,evC))*evFront;float evNose=exp(-dot(evN,evN))*evFront;float evWarm=clamp(evCheek*${strength}+evNose*.075,0.,.23);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,.79,.76),evWarm);}`);
  }
  if(key==='eyeL'||key==='eyeR'){
   const old='float pu=smoothstep(.40+fw,.40-fw-.02,q);';
   const old2='vec2 g=d.xy-vec2(-.17,.19);float hl=smoothstep(.105,.070,length(g*vec2(1.,.9)));g=d.xy-vec2(.16,-.20);hl+=.30*smoothstep(.075,.03,length(g));';
   if(!source.includes(old)||!source.includes(old2))return source;
+  if(age===1)source=source.replace('R=.60,q=a/R','R=.66,q=a/R');
   return source.replace(old,'float evFiberAA=1.-smoothstep(.012,.065,fwidth(th));float evFiber=.5+.5*sin(th*43.+q*12.+2.*nse(th*11.));ir*=mix(1.,.88+.24*evFiber,evFiberAA*(1.-smoothstep(.78,.96,q))*.48);float evRing=smoothstep(.48,.60,q)*(1.-smoothstep(.69,.83,q));ir=mix(ir,ir*vec3(1.14,1.08,.82),evRing*.30);float pu=1.-smoothstep(.38-fw,.40+fw,q);').replace(old2,'vec2 g=d.xy-vec2(-.17,.19);float hl=1.-smoothstep(.063,.106,length(g*vec2(1.,.86)));g=d.xy-vec2(.16,-.20);hl+=.22*(1.-smoothstep(.025,.063,length(g)));');
  }
  return source;

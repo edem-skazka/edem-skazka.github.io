@@ -119,13 +119,13 @@ const EDEM_EVA_FINISH=(()=>{
    s.vertexShader='varying vec2 evVestUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nevVestUv=uv;');
    s.fragmentShader='varying vec2 evVestUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 e=evVestUv;float edge=min(e.x,1.-e.x),aa=max(fwidth(e.y),fwidth(e.x));
-   float trim=1.-smoothstep(.004,.010+aa,min(abs(edge-.012),abs(e.y-.017)));
-   float vine=1.-smoothstep(.003,.009+aa,abs(edge-(.034+.009*sin(e.y*62.))));
-   float leafY=fract(e.y*12.)-.5,leafX=(edge-.045-.010*sin(e.y*62.))/.017;
-   vec2 leaf=vec2(leafX,leafY*3.);float leaves=1.-smoothstep(.72,1.05,dot(leaf,leaf));
+   float trim=1.-smoothstep(.0015,.004+aa,min(abs(edge-.007),abs(e.y-.012)));
+   float vine=1.-smoothstep(.001,.003+aa,abs(edge-(.018+.004*sin(e.y*88.))));
+   float leafY=fract(e.y*19.)-.5,leafX=(edge-.022-.004*sin(e.y*88.))/.006;
+   vec2 leaf=vec2(leafX,leafY*4.);float leaves=1.-smoothstep(.72,1.05,dot(leaf,leaf));
    float gold=clamp(trim+vine*.75+leaves*.9,0.,1.)*(1.-smoothstep(.013,.05,aa));
    float fabric=sin(e.x*1800.)*sin(e.y*1100.);diffuseColor.rgb*=1.+fabric*.045*(1.-smoothstep(.0004,.002,aa));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.40,.14),gold*.87);`);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.32,.105),gold*.72);`);
   };mat.customProgramCacheKey=()=> 'eva-reference-vest-20261226';
   const mesh=new T3.SkinnedMesh(meshGeo,mat);mesh.name='Eva blue embroidered vest';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);mesh.bind(src.skeleton,src.bindMatrix.clone());return mesh;
  }
@@ -138,6 +138,7 @@ const EDEM_EVA_FINISH=(()=>{
   const find=k=>root.children.find(o=>o.isSkinnedMesh&&o.name===k);
   const chest=find(age===1?'dress':age===2?'tunic':'vest');
   if(age===1){const vest=makeReferenceVest(root,chest,meta);if(vest){vest.userData.evaReferenceOnly=true;list.push(vest)}}
+  if(age===1){for(const k of ['red','pouch']){const o=find(k);if(o){o.userData.evaOldCostume=true;o.visible=false}}}
   if(chest){
    const id=anchor(chest,0,H*.765,H),r=H*.013;
    if(id>=0){
@@ -148,7 +149,7 @@ const EDEM_EVA_FINISH=(()=>{
    }
   }
   const pouch=find('pouch');
-  if(pouch){pouch.geometry.computeBoundingBox();const B=pouch.geometry.boundingBox,x=(B.min.x+B.max.x)*.5,y=(B.min.y+B.max.y)*.5,id=anchor(pouch,x,y,H),r=H*.009;
+  if(pouch&&age!==1){pouch.geometry.computeBoundingBox();const B=pouch.geometry.boundingBox,x=(B.min.x+B.max.x)*.5,y=(B.min.y+B.max.y)*.5,id=anchor(pouch,x,y,H),r=H*.009;
    if(id>=0){const g=new T3.TorusGeometry(r,r*.24,5,14),o=ornament(pouch,root,id,g,gold,0,0,r*.4);if(o)list.push(o)}
   }
  }
@@ -180,6 +181,6 @@ const EDEM_EVA_FINISH=(()=>{
   mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';let extra='';if(key==='hair'&&s.fragmentShader.includes('varying vec4 vC;'))extra=silk;else if(['dress','tunic','vest','boot','pouch'].includes(key))extra=stitch;if(age===1&&(key==='dress'||key==='shirt'))extra+='\n'+motif;if(age===1&&key==='boot')extra+='\n'+laces;if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+extra+'\n'+marker);};
   mat.customProgramCacheKey=()=>cache()+'-eva-finish-'+key+'-'+age+'-'+lo+'-'+span;done.add(mat);
  }
- function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz&&(!o.userData.evaReferenceOnly||m.referenceFit!==false)}
+ function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz&&(!o.userData.evaReferenceOnly||m.referenceFit!==false);for(const o of m.root.children)if(o.userData.evaOldCostume)o.visible=m.referenceFit===false||!!fit.wiz}
  return {enabled,decorate,finish,wear,anchor};
 })();
