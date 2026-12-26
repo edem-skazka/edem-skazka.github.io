@@ -1,4 +1,6 @@
 // ---------- Модели, материалы, позы ----------
+/* один «испорченный» пиксель не должен превращаться в серые квадраты на экране */
+THREE.ShaderChunk.dithering_fragment+='\n{uvec3 b9=floatBitsToUint(gl_FragColor.rgb)&uvec3(0x7fffffffu);if(any(greaterThan(b9,uvec3(0x7f800000u))))gl_FragColor.rgb=diffuseColor.rgb*.35;}';
 const T3=THREE,V3=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z),TCH=matchMedia('(pointer:coarse)').matches,GLV=window.EGL||0,HQ=(()=>{try{const v=localStorage.edemHQ;return !GLV&&(v==='1'&&!/windows/i.test(navigator.userAgent))}catch(e){return false}})(),PHONE=TCH||!HQ,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // ---------- Если телефон закрыл игру посреди прогулки (кончилась память), в следующий раз она открывается облегчённой ----------
 // сглаживание бликов: мелкий рельеф вдали не искрит, слишком яркие точки приглушены

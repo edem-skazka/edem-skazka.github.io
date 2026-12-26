@@ -33,7 +33,7 @@ for(const[n,x,z,r,o,y]of window.PHQ||[])phAdd(n,x,HT(x,z)+(y||0),z,r,o);
 // бабочки и пыльца мельче и спокойнее, путеводная стрелка скромнее
 for(const b of BF){b.scale.setScalar(.42);b.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissiveIntensity=.25;o.material.color.offsetHSL(0,-.25,-.08)}})}
 
-{const m=ARW.children[0];if(m){m.scale.setScalar(.55);m.material=new T3.MeshStandardMaterial({color:'#e8c878',metalness:.9,roughness:.25,emissive:'#6a4a10',emissiveIntensity:.35})}}
+{const m=ARW.children[0];if(m){m.scale.setScalar(.3);m.material=new T3.MeshStandardMaterial({color:'#e8c878',metalness:.9,roughness:.25,emissive:'#6a4a10',emissiveIntensity:.35})}}
 
 // юрта: войлок, верёвки, узорный пояс, резная дверь
 PRP.yurt=(b,x,z,a,s,c)=>{b.fr(x,z,a);const fe='#e6dcc8',N=26,h=s*.88;b.p(7,'cyl',fe,0,h/2,0,s*2,h,s*2);b.p(5,'cyl','#8f8878',0,.05,0,s*2.12,.22,s*2.12);

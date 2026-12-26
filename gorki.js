@@ -14,4 +14,4 @@ function rdSt(r){const f=G.f;f.rdn=(f.rdn||0)+1;if(!r.id)return;const s=f.rds||(
 {const s0=surface;surface=function(){if(RD9.on){RD9.on=null}s0()}}
 
 // горки: крашеный металл одного спокойного цвета вместо полосатых «леденцовых»
-{const t0=rdTube;rdTube=function(r,cs,par,w,full){if(r.k==='slide'&&!r.uw&&!full)cs=['#8796a0','#8796a0','#93a2ac'];return t0(r,cs,par,w,full)}}
+{const t0=rdTube;rdTube=function(r,cs,par,w,full){if(r.k==='slide'&&!r.uw&&!full)cs=['#2f93ad','#2f93ad','#3aa6bd'];return t0(r,cs,par,w,full)}}

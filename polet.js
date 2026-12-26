@@ -59,3 +59,16 @@ function pltCastle(){PLX.castle=1;const p=pltSpot();if(!p)return;const[x,z]=p;le
   for(let i=0;i<14;i++){const a=i*.449,q=19;b.p(4,'box',st[i%3],S(a)*q,Y-6,C(a)*q,8.6,4.4,1.4,a);for(const s of[-2.6,0,2.6])b.p(4,'box',st[i%3],S(a)*q+C(a)*s,Y-3.4,C(a)*q-S(a)*s,1,.9,1.4,a)}
   b.so(0,0,23,23,70)}};
  const h0=HBX.length,e=raise('plt_c',0,0,0,WL);delete BPR.plt_c;const n=BLT9.indexOf(e);if(n>=0)BLT9.splice(n,1);PLX.castle={x,z,e};WG.dirty=1}
+
+/* камера теперь ближе: надписи посреди экрана поднимаем, чтобы не закрывали лицо героя */
+{const s=document.createElement('style');s.textContent='@media (orientation:portrait){#ms{top:30%!important;bottom:auto!important}}';document.head.append(s)}
+
+/* кнопки слева встают друг под другом и не накладываются, какой бы вырез ни был у телефона */
+{const col=()=>{if(G.st!=='play'||innerWidth>innerHeight)return;const t=$('bg');let y=t&&t.offsetParent?t.getBoundingClientRect().bottom+26:170;
+ for(const id of['W','wb','nb','brmB','petb']){const e=$(id);if(!e||!e.offsetParent&&getComputedStyle(e).position!=='fixed')continue;const r=e.getBoundingClientRect();if(!r.height||getComputedStyle(e).display==='none')continue;
+  const top=y+'px';if(e.style.top!==top)e.style.setProperty('top',top,'important');y+=r.height+10}};setInterval(col,120)}
+{const s=document.createElement('style');s.textContent='@media (orientation:portrait){#ms{padding:0 76px!important}}';document.head.append(s)}
+/* приложение со значка на айфоне: картинка доходит до самого низа, без голубой полосы */
+{const fit=()=>{const app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;let h=0;if(app&&innerWidth<innerHeight&&Math.abs(screen.width-innerWidth)<2){const gap=screen.height-innerHeight;if(gap>8&&gap<110)h=screen.height}
+  const v=h?h+'px':'';for(const e of[document.documentElement,document.body,$('cv')])if(e&&e.style.height!==v){if(v)e.style.setProperty('height',v,'important');else e.style.removeProperty('height')}
+  for(const id of['ti','ld']){const e=$(id);if(e)e.style.bottom=h?(innerHeight-h)+'px':''}};fit();addEventListener('resize',fit);setInterval(fit,1000)}
