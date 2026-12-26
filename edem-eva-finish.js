@@ -139,6 +139,12 @@ const EDEM_EVA_FINISH=(()=>{
   const chest=find(age===1?'dress':age===2?'tunic':'vest');
   if(age===1){const vest=makeReferenceVest(root,chest,meta);if(vest){vest.userData.evaReferenceOnly=true;list.push(vest)}}
   if(age===1){for(const k of ['red','pouch']){const o=find(k);if(o){o.userData.evaOldCostume=true;o.visible=false}}}
+  if(age===1)for(const k of ['strap','metal']){
+   const o=find(k),g=o?.geometry,p=g?.attributes.position,full=g?.index;if(!p||!full)continue;
+   const keep=[];for(let i=0;i<full.count;i+=3){const a=full.getX(i),b=full.getX(i+1),c=full.getX(i+2);if(Math.max(p.getY(a),p.getY(b),p.getY(c))<H*.36)keep.push(a,b,c)}
+   if(keep.length<full.count){const base=new T3.BufferAttribute(new full.array.constructor(keep),1);o.userData.evaHardware={full,base};g.setIndex(base)}
+  }
+
   if(chest){
    const id=anchor(chest,0,H*.765,H),r=H*.013;
    if(id>=0){
@@ -181,6 +187,6 @@ const EDEM_EVA_FINISH=(()=>{
   mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';let extra='';if(key==='hair'&&s.fragmentShader.includes('varying vec4 vC;'))extra=silk;else if(['dress','tunic','vest','boot','pouch'].includes(key))extra=stitch;if(age===1&&(key==='dress'||key==='shirt'))extra+='\n'+motif;if(age===1&&key==='boot')extra+='\n'+laces;if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+extra+'\n'+marker);};
   mat.customProgramCacheKey=()=>cache()+'-eva-finish-'+key+'-'+age+'-'+lo+'-'+span;done.add(mat);
  }
- function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz&&(!o.userData.evaReferenceOnly||m.referenceFit!==false);for(const o of m.root.children)if(o.userData.evaOldCostume)o.visible=m.referenceFit===false||!!fit.wiz}
+ function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz&&(!o.userData.evaReferenceOnly||m.referenceFit!==false);for(const o of m.root.children){const old=m.referenceFit===false||!!fit.wiz;if(o.userData.evaOldCostume)o.visible=old;const hw=o.userData.evaHardware;if(hw){const index=old?hw.full:hw.base;if(o.geometry.index!==index)o.geometry.setIndex(index)}}}
  return {enabled,decorate,finish,wear,anchor};
 })();

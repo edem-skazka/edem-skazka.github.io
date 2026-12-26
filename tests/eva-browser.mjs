@@ -30,7 +30,10 @@ try{
    if(!named['Eva blue embroidered vest']||!named['Eva golden headband']||!named['Eva headband studs'])throw Error('Reference geometry missing: '+JSON.stringify(named));
    let verts=0;m.root.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)if(![p.getX(i),p.getY(i),p.getZ(i)].every(Number.isFinite))throw Error('Nonfinite position: '+o.name);verts+=p.count;});
    window.evaView=(angle,close=false)=>{const y=close?1.03:.59,d=close?.62:2.35;cam.position.set(Math.sin(angle)*d,y,Math.cos(angle)*d);cam.lookAt(0,y,0);renderer.render(sc,cam)};
+   const skin=m.root.children.find(o=>o.name==='skin'),prevSkin=skin.material.onBeforeCompile;let skinPatch=false;
+   skin.material.onBeforeCompile=function(shader,r){prevSkin.call(this,shader,r);skinPatch=shader.fragmentShader.includes('evWarm')&&shader.fragmentShader.includes('*.000045+')};
    window.evaView(0);
+   if(!skinPatch)throw Error('Eva skin shader enhancement missing');
    const hairState=EDEM_EVA_HAIR.states.get(hair),expr=EDEM_EVA_EXPRESSION.states.get(m.root),emotion=EDEM_EVA_EMOTION.states.get(m.root);
    if(!hairState||!expr||!emotion||!expr.targets.length||!emotion.targets.length)throw Error('Eva animation state missing');
    let skinVertices=0;
@@ -63,7 +66,7 @@ try{
    m.bones.head.rotation.set(0,0,0);m.bones.armL.rotation.set(0,0,0);m.bones.armR.rotation.set(0,0,0);
    hairState.u.value.set(0,0,0);for(const o of expr.targets)o.morphTargetInfluences[0]=0;
    for(const {m:o,added} of emotion.targets)for(const a of added)o.morphTargetInfluences[a.index]=0;
-   window.evaView(0);return {named,verts,skinVertices,hairVertices:hair.geometry.attributes.position.count,hairTriangles:hair.geometry.index.count/3,programs:renderer.info.programs.length,animation:{frames:361,maxSway,maxBlink,maxSmile}};
+   window.evaView(0);return {named,verts,skinPatch,skinVertices,hairVertices:hair.geometry.attributes.position.count,hairTriangles:hair.geometry.index.count/3,programs:renderer.info.programs.length,animation:{frames:361,maxSway,maxBlink,maxSmile}};
   });
   results.push({label,...result});
   for(const [angle,name,close] of [[0,'front',false],[Math.PI/2,'side',false],[Math.PI,'back',false],[.3,'portrait',true]]){await page.evaluate(([a,c])=>window.evaView(a,c),[angle,close]);await page.screenshot({path:'test-results/'+label+'-'+name+'.png'});}

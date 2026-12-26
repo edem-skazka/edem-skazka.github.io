@@ -33,10 +33,12 @@ const EDEM_EVA=(()=>{
  const surfaceDone=new WeakSet();
  function evaSurfacePatch(source,key,center,sep,age){
  if(key==='skin'){
-  const marker='#include <color_fragment>';
-  if(!source.includes(marker)||!source.includes('float skn('))return source;
+  if(!source.includes('float skn('))return source;
   const y=center[1].toFixed(6),z=center[2].toFixed(6),s=sep.toFixed(6),strength=age===1?'.19':age===2?'.15':'.12';
   if(age===1)source=source.replace('*.00016+','*.000045+').replace('*.000065+','*.000020+').replace('*.00024;','*.000070;').replace('mix(.42,1.,smoothstep(.18,.62,vA))','mix(.68,1.,smoothstep(.18,.62,vA))').replace('vec3(.20,.10,.10),vec3(1.)','vec3(.52,.40,.36),vec3(1.)').replace('(skn(vO*700.)-.5)*.16','(skn(vO*700.)-.5)*.045');
+  const anchor='smoothstep(.12,.62,vA));';
+  const marker=source.includes(anchor)?anchor:'#include <color_fragment>';
+  if(!source.includes(marker))return source;
   return source.replace(marker,marker+`\n{vec3 evF=(vO-vec3(0.,${y},${z}))/${s};float evFront=smoothstep(-.38,.12,evF.z);vec2 evC=vec2((abs(evF.x)-.68)/.32,(evF.y+.48)/.27);vec2 evN=vec2(evF.x/.20,(evF.y+.38)/.25);float evCheek=exp(-dot(evC,evC))*evFront;float evNose=exp(-dot(evN,evN))*evFront;float evWarm=clamp(evCheek*${strength}+evNose*.075,0.,.23);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,.79,.76),evWarm);}`);
  }
  if(key==='eyeL'||key==='eyeR'){
