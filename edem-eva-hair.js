@@ -6,16 +6,16 @@ const EDEM_EVA_HAIR=(()=>{
  function levels(g,neck){const cd=g.attributes.cd,p=g.attributes.position,ix=g.index;if(!cd||!ix)return null;const src=ix.array,bins=[[],[],[]],keep=new Set();for(let i=0;i<p.count;i++)if(cd.getW(i)>1||p.getY(i)<neck)keep.add(cd.getZ(i));for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2],seed=cd.getZ(a),core=keep.has(seed);const h=Math.imul((seed*16777216)|0,0x45d9f3b)>>>0,r=h/4294967296;const k=core||r<.48?0:r<.74?1:2;bins[k].push(a,b,c)}const out=new src.constructor(src.length);let n=0;const counts=[];for(const bin of bins){out.set(bin,n);n+=bin.length;counts.push(n)}g.setIndex(new T3.BufferAttribute(out,1));return counts}
 
  function curlPath(spec,t,H,neck,headY){
- const a=spec.a,front=spec.front,phase=spec.phase;
- const y=headY+H*.018-(headY+H*.018-(neck-H*spec.length))*t;
- const spread=Math.sin(Math.min(1,t*2)*Math.PI*.5);
- const wave=Math.sin(t*Math.PI*7+phase)*H*.013*spread;
- const x=Math.sin(a)*H*(.075+.027*spread)+wave;
- const z=Math.cos(a)*H*(.064+.025*spread)+H*.022+Math.cos(t*Math.PI*7+phase)*H*.009*spread+(front?H*.013*spread:0);
- const radius=H*(.014+spec.thick*.006)*(.85+.15*Math.sin(t*Math.PI))*Math.max(.10,Math.min(1,(1-t)*9));
+ const a=spec.a,phase=spec.phase;
+ const s=Math.min(1,t/.27),spread=s*s*(3-2*s),wave=Math.sin(t*Math.PI*7.8+phase)*H*.009*spread;
+ const y=headY+H*.093-(headY+H*.093-(neck-H*spec.length))*t;
+ const x=Math.sin(a)*H*(.036+.060*spread+spec.layer*.009*spread)+wave;
+ const z=Math.cos(a)*H*(.033+.052*spread+spec.layer*.009*spread)+H*.022+Math.cos(t*Math.PI*7.8+phase)*H*.006*spread;
+ const root=Math.max(.08,Math.min(1,t/.16)),tip=Math.max(.045,Math.min(1,(1-t)*10));
+ const radius=H*(.009+spec.thick*.004)*root*tip;
  return [x,y,z,radius];
 }
- function curlSpecs(){const a=[];for(let i=0;i<18;i++){const th=.64+(Math.PI*2-1.28)*i/17;a.push({a:th,front:Math.cos(th)>.25,phase:i*2.39996,length:.22+.045*(.5+.5*Math.sin(i*2.3)),thick:.5+.5*Math.cos(i*3.2)})}return a}
+ function curlSpecs(){const a=[];for(let i=0;i<26;i++){const th=.82+(Math.PI*2-1.64)*i/25;a.push({a:th,phase:i*2.39996,length:.24+.075*(.5+.5*Math.sin(i*2.3)),thick:.5+.5*Math.cos(i*3.2),layer:i%2})}return a}
  function replaceLengths(m,meta){
   const g=m.geometry,p=g.attributes.position,neck=meta.joints.neck[1],H=meta.h,head=meta.joints.head;
   const keys=['position','normal','ao','cd','tg','skinIndex','skinWeight'],sizes=[3,3,1,4,3,4,4],A=keys.map(k=>g.attributes[k]);if(!g.index||A.some((a,i)=>!a||a.itemSize!==sizes[i]))return false;
@@ -42,8 +42,8 @@ const EDEM_EVA_HAIR=(()=>{
  function headband(m,meta){
   const bone=m.skeleton.bones[2],H=meta.h,head=meta.joints.head,ey=meta.ey||meta.eyes[0][1];if(!bone)return;
   const pts=[];for(let i=0;i<=32;i++){const a=-1.43+2.86*i/32;pts.push(new T3.Vector3(H*.088*Math.sin(a)-head[0],ey+H*(.020+.075*Math.cos(a))-head[1],H*(.046+.019*Math.cos(a))-head[2]))}
-  const curve=new T3.CatmullRomCurve3(pts),mat=new T3.MeshStandardMaterial({color:0xd4a64e,metalness:.72,roughness:.32}),band=new T3.Mesh(new T3.TubeGeometry(curve,32,H*.0048,8,false),mat);band.name='Eva golden headband';bone.add(band);
-  const studs=new T3.InstancedMesh(new T3.SphereGeometry(H*.0054,8,6),mat,9),dummy=new T3.Object3D();for(let i=0;i<9;i++){dummy.position.copy(curve.getPoint((i+1)/10));dummy.position.z+=H*.003;dummy.scale.set(1,1,.65);dummy.updateMatrix();studs.setMatrixAt(i,dummy.matrix)}studs.name='Eva headband studs';bone.add(studs);
+  const curve=new T3.CatmullRomCurve3(pts),mat=new T3.MeshStandardMaterial({color:0xd4a64e,metalness:.72,roughness:.32}),band=new T3.Mesh(new T3.TubeGeometry(curve,32,H*.0029,8,false),mat);band.name='Eva golden headband';bone.add(band);
+  const studs=new T3.InstancedMesh(new T3.SphereGeometry(H*.0034,8,6),mat,9),dummy=new T3.Object3D();for(let i=0;i<9;i++){dummy.position.copy(curve.getPoint((i+1)/10));dummy.position.z+=H*.0018;dummy.scale.set(1,1,.65);dummy.updateMatrix();studs.setMatrixAt(i,dummy.matrix)}studs.name='Eva headband studs';bone.add(studs);
  }
  function prepare(m,meta,age){if(!enabled||!m.isSkinnedMesh||states.has(m))return null;const redesigned=age===1&&replaceLengths(m,meta);if(redesigned)headband(m,meta);const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,H=meta.h,neck=meta.joints.neck[1];g.computeBoundingBox();const lo=g.boundingBox.min.y;if(!p||!n||!Number.isFinite(H)||!Number.isFinite(neck))return null;
   const F=redesigned?((x,y,z)=>[x,y,z]):profile(age,H,neck,lo),pos=new Float32Array(p.count*3),nor=new Float32Array(p.count*3),M=new T3.Matrix3(),N=new T3.Matrix3(),v=new T3.Vector3(),eps=.0001;

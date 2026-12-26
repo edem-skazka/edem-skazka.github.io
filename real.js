@@ -33,7 +33,7 @@ async function rhLoad(nm,age){const key=((RH9.file||{})[nm]||nm)+(age>1?age:''),
  const[J,B,map]=await Promise.all([fetch('r/'+key+'.json'+q).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('r/'+key+'.bin'+q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T3.TextureLoader().loadAsync('r/'+key+'_skin.jpg'+q)]);
  map.colorSpace=T3.SRGBColorSpace;map.anisotropy=8;
  const evaRef=nm==='eva'&&new URLSearchParams(location.search).get('art')!=='0';
- const palette=evaRef?{iris:'#80502f',hair:['#57331f','#b78b58'],lash:'#30201a',brow:'#785032'}:{};
+ const palette=evaRef?{iris:'#80502f',hair:['#382218','#89603e'],lash:'#30201a',brow:'#785032'}:{};
  const M=KMAT(T3,{...RH9.col[nm],...palette,map}),root=new T3.Group(),bones={},P=J._.joints;
  if(evaRef){const colors={dress:'#a32939',shirt:'#a32939',red:'#a32939',collar:'#a32939',stocking:'#e8decb',boot:'#62412c',vest:'#527da6',tunic:'#527da6'};for(const k in colors)if(M[k])M[k].color.set(colors[k]);}
  for(const n of RH9.names){const b=new T3.Bone(),p=RH9.par[n],o=p?P[p]:[0,0,0];b.position.set(P[n][0]-o[0],P[n][1]-o[1],P[n][2]-o[2]);(p?bones[p]:root).add(b);bones[n]=b;b.userData.o=b.position.clone()}

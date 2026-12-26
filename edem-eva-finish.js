@@ -159,7 +159,7 @@ const EDEM_EVA_FINISH=(()=>{
   const lo=B.min.y.toFixed(5),span=Math.max(.001,B.max.y-B.min.y).toFixed(5),height=H.toFixed(5);
   const prev=mat.onBeforeCompile,cache=mat.customProgramCacheKey.bind(mat);let patch='';
   if(key==='hair'){
-   patch='float evY=vO.y/'+height+'; float evLight=0.86+0.17*smoothstep(0.60,1.03,evY); diffuseColor.rgb*=vec3(1.035,1.012,0.96)*evLight;';
+   patch='float evY=vO.y/'+height+'; float evLight=0.86+0.17*smoothstep(0.60,1.03,evY); diffuseColor.rgb*=vec3(.83,.72,.66)*evLight;';
    if(false)patch+='float evBraid=smoothstep(0.025,0.045,-vO.x)*(1.-smoothstep(.72,.78,evY))*smoothstep(.045,.075,vO.z);float evBand=(1.-smoothstep(.004,.011,abs(evY-0.594)))*evBraid; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.058,.075),evBand*.87);';
   }else if(key==='boot'){
    patch='float evY=(vO.y-'+lo+')/'+span+';float evBand=(1.-smoothstep(.012,.026,abs(evY-.89)))*(1.-smoothstep(.01,.05,length(fwidth(vO))*90.));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.12,.87),evBand*.65);';
