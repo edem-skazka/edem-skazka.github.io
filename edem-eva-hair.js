@@ -8,25 +8,35 @@ const EDEM_EVA_HAIR=(()=>{
  function curlPath(sp,t,H,neck,headY){
   // Swept roots converge into the side part, then open into alternating S waves.
   const p=sp.a,side=Math.sin(p)<0?-1:1,front=Math.max(0,Math.cos(p)),back=Math.max(0,-Math.cos(p));
-  const k=sm(t/.31),fall=sm((t-.19)/.38),wave=sm((t-.23)/.22);
-  const y=headY+H*(.102-.014*front)-(headY+H*(.102-.014*front)-(neck-H*sp.length))*t;
-  const phase=sp.phase+t*(6.7+sp.freq)*Math.PI;
-  const angle=p+side*.16*(1-k)+.10*Math.sin(phase)*wave;
-  const rx=H*(.041+.045*k+.012*fall+sp.layer*.007*k);
-  const rz=H*(.031+.044*k+.009*fall+sp.layer*.007*k);
-  const x=Math.sin(angle)*rx+side*H*.008*fall+Math.sin(phase)*H*(.012+.004*front)*wave;
-  const z=H*.022+Math.cos(angle)*rz+H*(.028*front-.020*back)*fall+Math.cos(phase)*H*.009*wave;
-  const root=.12+.88*sm(t/.16),tip=.055+.945*sm((1-t)/.17);
-  const radius=H*(sp.accent?.0025:.0065+sp.thick*.0032)*root*tip*(.93+.07*Math.cos(phase));
+  // A shared bend per pair of locks, with a finer twist around each axis.
+  // Tangential displacement keeps the wave readable from behind as well.
+  const k=sm(t/.225),fall=sm((t-.17)/.37),wave=sm((t-.15)/.27);
+  const y=headY+H*.099-(headY+H*.099-(neck-H*sp.length))*t;
+  const phase=sp.phase+Math.PI*((5.7+sp.freq)*t+1.1*t*t);
+  const angle=p+side*.14*(1-k)+.055*Math.sin(phase*.54)*wave;
+  const rx=H*(.033+.043*k+.005*fall+sp.layer*.006*k);
+  const rz=H*(.032+.042*k+.007*fall+sp.layer*.007*k);
+  const bend=H*wave*(sp.inner?.48:1)*(.014*Math.sin(phase)+.002*Math.sin(phase*2.1));
+  const twist=H*wave*.009*Math.cos(phase);
+  const x=Math.sin(angle)*(rx+twist)+Math.cos(angle)*bend+side*H*.006*fall;
+  const z=H*.022+Math.cos(angle)*(rz+twist)-Math.sin(angle)*bend+H*(.032*front-.021*back)*fall;
+  const tip=.035+.965*sm((1-t)/.22);
+  const radius=H*(sp.inner?.013:sp.accent?.0021:.0078+sp.thick*.003)*(.04+.96*sm(t/.13))*tip*(.95+.05*Math.cos(phase));
   return [x,y,z,radius];
  }
  function curlSpecs(){
-  const out=[];for(let i=0;i<32;i++){
-   const a=.70+(Math.PI*2-1.40)*i/31,front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));
-   const phase=i*2.399963,len=.225+.065*back+.032*front+.030*Math.sin(i*1.81);
-   out.push({a,phase,length:len,thick:.5+.5*Math.cos(i*2.7),layer:i%2,freq:.45*Math.sin(i),accent:false});
-   if(i%2===0)out.push({a:a+.035,phase:phase+.20,length:len-.012,thick:.25,layer:1.6,freq:.45*Math.sin(i),accent:true});
-  }return out;
+  const out=[];
+  for(let i=0;i<32;i++){
+   const a=.68+(Math.PI*2-1.36)*i/31,back=Math.max(0,-Math.cos(a));
+   const group=Math.floor(i/2),phase=group*2.4+.48*(i%2);
+   const length=.206+.108*back+.023*Math.sin(group*1.81)+.012*(i%2);
+   const lock={a,phase,length,thick:.5+.5*Math.cos(i*2.7),layer:i%2,freq:.58*Math.sin(group)};
+   out.push(lock);
+   // Reuse the fine strand budget under the back waves to close gaps.
+   if(i%2===0&&back>.25)out.push({...lock,a:a+.084,phase:phase+1.4,length:length-.026,layer:-.9,inner:true,accent:true});
+   else if(i%2===0)out.push({...lock,a:a+.046,phase:phase+.32,length:length-.018,layer:1.65,accent:true});
+  }
+  return out;
  }
  // Scalp shell follows the actual head surface instead of retaining the old braid crown.
  function crownSampler(m,meta){
@@ -42,7 +52,7 @@ const EDEM_EVA_HAIR=(()=>{
   if(!triangles.length)return null;
   const ray=new T3.Ray(origin.clone(),new T3.Vector3()),hit=new T3.Vector3(),dir=new T3.Vector3();
   const N=48,R=18,grid=[];
-  function hairline(a){const front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));return 1.58-.62*Math.pow(front,3)+.65*back+.035*Math.sin(a*2+.55);}
+  function hairline(a){const front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));return 1.96-.90*Math.pow(front,2)+.37*back+.035*Math.sin(a*2+.55);}
   for(let j=0;j<=R;j++)for(let i=0;i<N;i++){
    const a=i/N*2*Math.PI,theta=.025+(hairline(a)-.025)*j/R;
    dir.set(Math.sin(a)*Math.sin(theta),Math.cos(theta),Math.cos(a)*Math.sin(theta));ray.direction.copy(dir);
@@ -76,19 +86,27 @@ const EDEM_EVA_HAIR=(()=>{
    const target=.02+TAU*k/42,side=Math.sin(target-.23)<0?-1:1,seed=(k+.5)/43;
    const rings=22,sides=6,first=data[0].length/3;
    function path(t){
-    const v=.075+.91*t,a=target+side*(.32*(1-t)+.12*Math.sin(t*Math.PI));
+    const v=.075+.91*t,a=target-side*(.39*(1-t)+.075*Math.sin(t*Math.PI));
     const p=c.at(a,v),n=p.clone().sub(c.origin).normalize();
     return p.addScaledVector(n,H*(.003+.004*Math.sin(Math.PI*t)));
    }
    for(let j=0;j<=rings;j++){
     const t=j/rings,p=path(t),normal=p.clone().sub(c.origin).normalize(),tangent=path(Math.min(1,t+.002)).sub(path(Math.max(0,t-.002))).normalize(),sideVec=new T3.Vector3().crossVectors(tangent,normal).normalize();
-    const width=H*(.0038+.005*Math.sin(Math.PI*t))*(.40+.60*sm(t/.2))*(.45+.55*sm((1-t)/.13)),depth=H*.0028*Math.max(.16,Math.sin(Math.PI*t));
+    const width=H*(.0038+.005*Math.sin(Math.PI*t))*(.40+.60*sm(t/.2))*(.45+.55*sm((1-t)/.13)),depth=H*.0022*Math.max(.16,Math.sin(Math.PI*t));
     for(let s=0;s<=sides;s++){const a=s/sides*TAU,nn=normal.clone().multiplyScalar(Math.cos(a)).addScaledVector(sideVec,Math.sin(a)).normalize(),q=p.clone().addScaledVector(normal,Math.cos(a)*depth).addScaledVector(sideVec,Math.sin(a)*width);
      push(q,nn,tangent,s/sides,t,seed,100,.85+.12*Math.cos(a));
      if(j<rings&&s<sides){const i=first+j*(sides+1)+s;index.push(i,i+1,i+sides+1,i+1,i+sides+2,i+sides+1)}
     }
    }
   }
+  // Sample the same scalp as the locks so the circlet hugs both temples.
+  const arc=[];
+  for(let i=-16;i<=16;i++){
+   const a=i/16*1.37,v=.46+.49*Math.pow(i/16,2);
+   const q=c.at(a,v),normal=q.clone().sub(c.origin).normalize();
+   arc.push(q.addScaledVector(normal,H*(.010-.005*Math.pow(i/16,4))).sub(new T3.Vector3(...meta.joints.head)));
+  }
+  headband(m,meta,arc);
   return true;
  }
  function replaceLengths(m,meta){
@@ -116,17 +134,16 @@ const EDEM_EVA_HAIR=(()=>{
   }
   const next=new T3.BufferGeometry();for(let i=0;i<keys.length;i++)next.setAttribute(keys[i],new T3.BufferAttribute(i===5?new Uint16Array(data[i]):new Float32Array(data[i]),sizes[i]));next.setIndex(new T3.BufferAttribute(new Uint32Array(index),1));next.computeBoundingBox();next.computeBoundingSphere();m.geometry=next;g.dispose();return true;
  }
- function headband(m,meta){
-  const bone=m.skeleton.bones[2],H=meta.h,head=meta.joints.head,ey=meta.ey||meta.eyes[0][1];if(!bone)return;
-  const pts=[];for(let i=0;i<=32;i++){const a=-1.43+2.86*i/32;pts.push(new T3.Vector3(H*.088*Math.sin(a)-head[0],ey+H*(.020+.075*Math.cos(a))-head[1],H*(.046+.019*Math.cos(a))-head[2]))}
-  const curve=new T3.CatmullRomCurve3(pts),mat=new T3.MeshStandardMaterial({color:0xd4a64e,metalness:.72,roughness:.32}),band=new T3.Mesh(new T3.TubeGeometry(curve,32,H*.0029,8,false),mat);band.name='Eva golden headband';bone.add(band);
-  const studs=new T3.InstancedMesh(new T3.SphereGeometry(H*.0034,8,6),mat,9),dummy=new T3.Object3D();for(let i=0;i<9;i++){dummy.position.copy(curve.getPoint((i+1)/10));dummy.position.z+=H*.0018;dummy.scale.set(1,1,.65);dummy.updateMatrix();studs.setMatrixAt(i,dummy.matrix)}studs.name='Eva headband studs';bone.add(studs);
+ function headband(m,meta,pts){
+  const bone=m.skeleton.bones[2],H=meta.h;if(!bone)return;
+  const curve=new T3.CatmullRomCurve3(pts),mat=new T3.MeshStandardMaterial({color:0xffc563,metalness:.48,roughness:.32}),band=new T3.Mesh(new T3.TubeGeometry(curve,32,H*.0024,8,false),mat);band.name='Eva golden headband';bone.add(band);
+  const studs=new T3.InstancedMesh(new T3.SphereGeometry(H*.0034,8,6),mat,9),dummy=new T3.Object3D();for(let i=0;i<9;i++){dummy.position.copy(curve.getPointAt((i+1)/10));dummy.position.z+=H*.0018;dummy.scale.set(1,1,.65);dummy.updateMatrix();studs.setMatrixAt(i,dummy.matrix)}studs.name='Eva headband studs';bone.add(studs);
  }
- function prepare(m,meta,age){if(!enabled||!m.isSkinnedMesh||states.has(m))return null;const redesigned=age===1&&replaceLengths(m,meta);if(redesigned)headband(m,meta);const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,H=meta.h,neck=meta.joints.neck[1];g.computeBoundingBox();const lo=g.boundingBox.min.y;if(!p||!n||!Number.isFinite(H)||!Number.isFinite(neck))return null;
+ function prepare(m,meta,age){if(!enabled||!m.isSkinnedMesh||states.has(m))return null;const redesigned=age===1&&replaceLengths(m,meta);const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,H=meta.h,neck=meta.joints.neck[1];g.computeBoundingBox();const lo=g.boundingBox.min.y;if(!p||!n||!Number.isFinite(H)||!Number.isFinite(neck))return null;
   const F=redesigned?((x,y,z)=>[x,y,z]):profile(age,H,neck,lo),pos=new Float32Array(p.count*3),nor=new Float32Array(p.count*3),M=new T3.Matrix3(),N=new T3.Matrix3(),v=new T3.Vector3(),eps=.0001;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(redesigned||y>=neck){pos.set([x,y,z],i*3);nor.set([n.getX(i),n.getY(i),n.getZ(i)],i*3);continue}const a=F(x,y,z),b=F(x+eps,y,z),c=F(x,y+eps,z),d=F(x,y,z+eps);pos.set(a,i*3);M.set((b[0]-a[0])/eps,(c[0]-a[0])/eps,(d[0]-a[0])/eps,(b[1]-a[1])/eps,(c[1]-a[1])/eps,(d[1]-a[1])/eps,(b[2]-a[2])/eps,(c[2]-a[2])/eps,(d[2]-a[2])/eps);N.copy(M).invert().transpose();v.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(N).normalize();nor.set([v.x,v.y,v.z],i*3)}
   g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setAttribute('normal',new T3.BufferAttribute(nor,3));g.computeBoundingBox();g.computeBoundingSphere();const counts=levels(g,neck-.025*H),u={value:new T3.Vector3()},mat=m.material,prev=mat.onBeforeCompile,cache=mat.customProgramCacheKey.bind(mat),top=neck.toFixed(6),range=Math.max(.08,neck-lo).toFixed(6);
-  mat.onBeforeCompile=function(s,r){prev.call(this,s,r);s.uniforms.evHairSpring=u;s.vertexShader='uniform vec3 evHairSpring;\n'+s.vertexShader.replace('#include <skinning_vertex>','float evHW=smoothstep(0.,1.,clamp(('+top+'-position.y)/'+range+',0.,1.));\ntransformed.x+=evHW*evHW*(evHairSpring.x+sin(evHairSpring.z+position.y*18.)*.003);\ntransformed.z+=evHW*evHW*evHairSpring.y;\n#include <skinning_vertex>')};mat.customProgramCacheKey=()=>cache()+'-eva-hair-spring-'+age+'-'+top+'-'+range;
+  mat.onBeforeCompile=function(s,r){prev.call(this,s,r);s.uniforms.evHairSpring=u;s.vertexShader='uniform vec3 evHairSpring;\n'+s.vertexShader.replace('#include <skinning_vertex>','float evHW=smoothstep(0.,1.,clamp(('+top+'-position.y)/'+range+',0.,1.));\ntransformed.x+=evHW*evHW*(evHairSpring.x+sin(evHairSpring.z+position.y*22.+position.x*17.)*.0035);\ntransformed.z+=evHW*evHW*(evHairSpring.y-evHairSpring.x*position.x*3.);\n#include <skinning_vertex>')};mat.customProgramCacheKey=()=>cache()+'-eva-hair-spring-'+age+'-'+top+'-'+range;
   const st={u,counts,x:0,z:0,vx:0,vz:0,t:null,yaw:null,phase:0,level:2};states.set(m,st);
   if(counts){const prevRender=m.onBeforeRender,wp=new T3.Vector3();m.onBeforeRender=function(renderer,scene,camera,...rest){prevRender.call(this,renderer,scene,camera,...rest);if(camera!==cam)return;wp.setFromMatrixPosition(m.matrixWorld);const d=cam.position.distanceTo(wp),near=PHONE?3.8:6.5,far=PHONE?8:13,lev=d<near+(st.level===2?.4:-.4)?2:d>far+(st.level===0?-.6:.6)?0:1;if(lev!==st.level||g.drawRange.start!==0||g.drawRange.count!==counts[lev]){st.level=lev;g.setDrawRange(0,counts[lev])}}}
   return st;

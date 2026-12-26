@@ -17,8 +17,8 @@ try{
   await page.goto(base+'/__eva-test.html');
   await page.addScriptTag({url:base+'/three.min.js'});
   await page.addScriptTag({content:`const T3=THREE,V3=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z),PHONE=${mobile},G={f:{},fit:[0]},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},sc=new T3.Scene(),cam=new T3.PerspectiveCamera(35,innerWidth/innerHeight,.01,20),rd={render(){}};
-  let anFrame=()=>{},roof2=()=>{};`});
-  for(const src of ['rkmat.js','real.js','edem-detail.js','edem-craft.js','edem-eva.js','edem-eva-finish.js','edem-eva-expression.js','edem-eva-hair.js','edem-eva-emotion.js'])await page.addScriptTag({url:base+'/'+src});
+  const anSpecial=()=>false;let anFrame=()=>{},roof2=()=>{};`});
+  for(const src of ['rkmat.js','real.js','edem-detail.js','edem-craft.js','edem-eva.js','edem-eva-finish.js','edem-eva-expression.js','edem-eva-hair.js','edem-eva-motion.js','edem-eva-emotion.js'])await page.addScriptTag({url:base+'/'+src});
   const result=await page.evaluate(async()=>{
    const m=await rhLoad('eva',1);
    sc.add(m.root);sc.background=new T3.Color('#363c46');sc.add(new T3.HemisphereLight('#ffffff','#675747',2.0));
@@ -47,6 +47,22 @@ try{
      skinVertices++;
     }
    });
+   // The game resets the pose before applying the additive motion layer.
+   G.st='play';
+   const pose=Object.values(m.bones).map(b=>[b,b.quaternion.clone()]);
+   const resetPose=()=>{for(const [b,q] of pose)b.quaternion.copy(q)};
+   let maxTwist=0;
+   const runner={v:{x:5,z:0},yaw:0};
+   for(let i=0;i<90;i++){
+    resetPose();
+    EDEM_EVA_MOTION.apply(m,runner,0,{hop:true},{blend:1,ph:i/24},i/60);
+    for(const [b] of pose)if(Math.abs(b.quaternion.lengthSq()-1)>.001||!Number.isFinite(b.quaternion.w))throw Error('Invalid pose');
+    maxTwist=Math.max(maxTwist,m.bones.chest.quaternion.angleTo(pose.find(([b])=>b===m.bones.chest)[1]));
+   }
+   if(!(maxTwist>.02&&maxTwist<.2))throw Error('Unexpected chest rotation '+maxTwist);
+   resetPose();
+   EDEM_EVA_MOTION.apply(m,{...runner,air:true},0,{hop:true},{blend:1,ph:.25},1.5);
+   if(pose.some(([b,q])=>!b.quaternion.equals(q)))throw Error('Special pose changed');
    let maxSway=0,maxBlink=0,maxSmile=0;
    for(let frame=0;frame<=360;frame++){
     const t=frame/60,h={yaw:Math.sin(t*1.6)*.7,v:{x:frame<180?0:2,z:0},vy:0,joy:frame>250?1:0};
@@ -66,7 +82,7 @@ try{
    m.bones.head.rotation.set(0,0,0);m.bones.armL.rotation.set(0,0,0);m.bones.armR.rotation.set(0,0,0);
    hairState.u.value.set(0,0,0);for(const o of expr.targets)o.morphTargetInfluences[0]=0;
    for(const {m:o,added} of emotion.targets)for(const a of added)o.morphTargetInfluences[a.index]=0;
-   window.evaView(0);return {named,verts,skinPatch,skinVertices,hairVertices:hair.geometry.attributes.position.count,hairTriangles:hair.geometry.index.count/3,programs:renderer.info.programs.length,animation:{frames:361,maxSway,maxBlink,maxSmile}};
+   window.evaView(0);return {named,verts,skinPatch,skinVertices,hairVertices:hair.geometry.attributes.position.count,hairTriangles:hair.geometry.index.count/3,programs:renderer.info.programs.length,animation:{frames:361,maxTwist,maxSway,maxBlink,maxSmile}};
   });
   results.push({label,...result});
   for(const [angle,name,close] of [[0,'front',false],[Math.PI/2,'side',false],[Math.PI,'back',false],[.3,'portrait',true]]){await page.evaluate(([a,c])=>window.evaView(a,c),[angle,close]);await page.screenshot({path:'test-results/'+label+'-'+name+'.png'});}

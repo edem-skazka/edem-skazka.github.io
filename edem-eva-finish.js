@@ -89,7 +89,7 @@ const EDEM_EVA_FINISH=(()=>{
   if(!src||!src.skeleton)return null;
   const H=meta.h,P=meta.joints,hip=P.hips[1],neck=P.neck[1],g=src.geometry,p=g.attributes.position,ix=g.index;
   if(!p||!ix||neck-hip<H*.15)return null;
-  const lo=hip-H*.075,hi=neck-H*.010,cx=0,cz=P.chest[2]+H*.004,tri=[];
+  const lo=hip-H*.038,hi=neck-H*.010,cx=0,cz=P.chest[2]+H*.004,tri=[];
   // Fit to the shirt as well as the dress: the latter stops below the shoulder.
   const shirt=root.children.find(o=>o.isSkinnedMesh&&o.name==='shirt');
   for(const part of [src,shirt]){
@@ -107,13 +107,13 @@ const EDEM_EVA_FINISH=(()=>{
   const pos=[],uv=[],inds=[],weights=[],bones=[];
   const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
   for(let j=0;j<=R;j++){
-   const v=j/R,gap=.25+.26*(1-v)*(1-v);
+   const v=j/R,gap=.23+.20*(1-v)*(1-v);
    for(let i=0;i<=C;i++){
     const u=i/C,a=gap+(Math.PI*2-2*gap)*u,dx=Math.sin(a),dz=Math.cos(a);
-    const arm=Math.pow(Math.abs(dx),5),top=hi-H*.078*arm,y=lo+(top-lo)*v;
+    const arm=Math.pow(Math.abs(dx),5),top=hi-H*.056*arm,y=lo+(top-lo)*v+H*.016*(1-v)*Math.pow(Math.abs(2*u-1),12);
     const f=Math.max(0,Math.min(64,(y-lo)/(hi-lo)*64)),k=Math.min(63,Math.floor(f)),t=f-k;
     const base=H*(.067+.026*(1-v)*(1-v))*(.88+.12*Math.abs(dx));
-    const r0=vestRadius(slices[k],cx,cz,dx,dz,base,H*.135),r1=vestRadius(slices[k+1],cx,cz,dx,dz,base,H*.135);
+    const r0=vestRadius(slices[k],cx,cz,dx,dz,base,H*.100),r1=vestRadius(slices[k+1],cx,cz,dx,dz,base,H*.100);
     const r=Math.max(base*.95,r0+(r1-r0)*t)+H*(.007+.007*(1-v)*(1-v));
     pos.push(cx+dx*r,y,cz+dz*r);uv.push(u,v);
     const w=smooth((y-hip)/(Math.max(.01,P.chest[1]-hip)));bones.push(0,1,0,0);weights.push(1-w,w,0,0);
@@ -121,18 +121,24 @@ const EDEM_EVA_FINISH=(()=>{
    }
   }
   const meshGeo=new T3.BufferGeometry();meshGeo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));meshGeo.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));meshGeo.setAttribute('skinIndex',new T3.Uint16BufferAttribute(bones,4));meshGeo.setAttribute('skinWeight',new T3.Float32BufferAttribute(weights,4));meshGeo.setIndex(inds);meshGeo.computeVertexNormals();meshGeo.computeBoundingSphere();
-  const mat=new T3.MeshStandardMaterial({color:0x55799d,roughness:.87,side:T3.DoubleSide,defines:{NOSNOW:1}});
+  const mat=new T3.MeshStandardMaterial({color:0x46618b,roughness:.87,side:T3.DoubleSide,defines:{NOSNOW:1}});
   mat.onBeforeCompile=s=>{
    s.vertexShader='varying vec2 evVestUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nevVestUv=uv;');
    s.fragmentShader='varying vec2 evVestUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 e=evVestUv;float edge=min(e.x,1.-e.x),aa=max(fwidth(e.y),fwidth(e.x));
    float trim=1.-smoothstep(.0015,.004+aa,min(abs(edge-.007),abs(e.y-.012)));
    float vine=1.-smoothstep(.001,.003+aa,abs(edge-(.018+.004*sin(e.y*88.))));float hemVine=1.-smoothstep(.002,.005+aa,abs(e.y-(.037+.008*sin(e.x*96.))));
-   float leafY=fract(e.y*19.)-.5,leafX=(edge-.022-.004*sin(e.y*88.))/.006;
-   vec2 leaf=vec2(leafX,leafY*4.);float leaves=1.-smoothstep(.72,1.05,dot(leaf,leaf));
-   float gold=clamp(trim+vine*.75+leaves*.9+hemVine*.8,0.,1.)*(1.-smoothstep(.013,.05,aa));
+   // Pairs of angled leaves along the opening and the curved lower border.
+   vec2 branch=vec2((edge-.022-.004*sin(e.y*88.))/.012,fract(e.y*13.)-.5);
+   vec2 border=vec2((e.y-.048-.008*sin(e.x*96.))/.020,fract(e.x*32.)-.5);
+   branch.y-=.22*abs(branch.x);
+   border.y-=.24*abs(border.x);
+   vec2 a=vec2((abs(branch.x)-.53)*2.3,branch.y*9.);
+   vec2 b=vec2((abs(border.x)-.57)*2.3,border.y*8.);
+   float leaves=1.-smoothstep(.55,1.25,min(dot(a,a),dot(b,b)));
+   float gold=clamp(trim+vine*.84+leaves+hemVine*.85,0.,1.)*(1.-smoothstep(.013,.05,aa));
    float fabric=sin(e.x*1800.)*sin(e.y*1100.);diffuseColor.rgb*=1.+fabric*.045*(1.-smoothstep(.0004,.002,aa));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.32,.105),gold*.72);`);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.81,.55,.26),gold*.88);`);
   };mat.customProgramCacheKey=()=> 'eva-reference-vest-20261226';
   const mesh=new T3.SkinnedMesh(meshGeo,mat);mesh.name='Eva blue embroidered vest';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);mesh.bind(src.skeleton,src.bindMatrix.clone());return mesh;
  }
@@ -173,14 +179,14 @@ const EDEM_EVA_FINISH=(()=>{
   const lo=B.min.y.toFixed(5),span=Math.max(.001,B.max.y-B.min.y).toFixed(5),height=H.toFixed(5);
   const prev=mat.onBeforeCompile,cache=mat.customProgramCacheKey.bind(mat);let patch='';
   if(key==='hair'){
-   patch='float evY=vO.y/'+height+'; float evLight=0.86+0.17*smoothstep(0.60,1.03,evY); diffuseColor.rgb*=vec3(.83,.72,.66)*evLight;';
+   patch='float evY=vO.y/'+height+'; float evLight=0.86+0.17*smoothstep(0.60,1.03,evY); diffuseColor.rgb*=vec3(.74,.61,.54)*evLight;';
    if(false)patch+='float evBraid=smoothstep(0.025,0.045,-vO.x)*(1.-smoothstep(.72,.78,evY))*smoothstep(.045,.075,vO.z);float evBand=(1.-smoothstep(.004,.011,abs(evY-0.594)))*evBraid; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.058,.075),evBand*.87);';
   }else if(key==='boot'){
    patch='float evY=(vO.y-'+lo+')/'+span+';float evBand=(1.-smoothstep(.012,.026,abs(evY-.89)))*(1.-smoothstep(.01,.05,length(fwidth(vO))*90.));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.12,.87),evBand*.65);';
   }else if(key==='pouch'||key==='collar'){
    patch='float evY=(vO.y-'+lo+')/'+span+';float evEdge=1.-smoothstep(.012,.035,abs(evY-.90));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.37,.14),evEdge*.60);';
   }else if(key==='dress'||key==='shirt'){
-   patch=''; // dress hem already has embroidery; add small scattered motifs separately.
+   if(age===1)patch='diffuseColor.rgb*=vec3(.72,.61,.72);';
   }else{
    patch='float evY=(vO.y-'+lo+')/'+span+';float evA=atan(vO.x,vO.z);float evLine=.085+.018*sin(evA*10.);float evAA=clamp(length(fwidth(vO))*100.,0.,1.);float evVine=1.-smoothstep(.005,.014+evAA*.016,abs(evY-evLine));float evU=fract(evA*10./6.2831853)-.5;float evLeaf=1.-smoothstep(.8,1.,pow(abs((evU-.16)/.14),2.)+pow(abs((evY-evLine-.024)/.018),2.));float evTrim=1.-smoothstep(.004,.012,abs(evY-.030));float evGold=clamp(evVine+evLeaf+evTrim,0.,1.)*(1.-evAA*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.37,.13),evGold*.80);';
   }
@@ -188,7 +194,7 @@ const EDEM_EVA_FINISH=(()=>{
   const silk='float evStrandCoord=vC.x*max(vC.w,1.);float evStrandAA=1.-smoothstep(.35,1.25,fwidth(evStrandCoord));float evStrand=1.-smoothstep(.10,.38,abs(fract(evStrandCoord)-.5));float evTint=evStrand*evStrandAA*(.55+.45*sin(vO.y*47.+vC.z*13.));diffuseColor.rgb*=1.+evTint*.11;';
 
   // Repeated small three-leaf embroidery, stable in rest space.
-  const motif='vec2 evGrid=vec2(atan(vO.x,vO.z)*2.54648,(vO.y/'+height+')*19.);evGrid.x+=.5*mod(floor(evGrid.y),2.);vec2 evPetal=fract(evGrid)-.5;float evPAA=max(fwidth(evGrid.x),fwidth(evGrid.y));vec2 evP1=vec2(evPetal.x/.035,(evPetal.y-.025)/.105);vec2 evP2=vec2((abs(evPetal.x)-.065)/.065,(evPetal.y+.03-abs(evPetal.x)*.7)/.034);float evLeaves=1.-smoothstep(.65,1.1,min(dot(evP1,evP1),dot(evP2,evP2)));float evStem=(1.-smoothstep(.010,.022,abs(evPetal.x)))*(1.-smoothstep(.08,.12,abs(evPetal.y+.06)));float evPattern=clamp(evLeaves+evStem*.7,0.,1.)*(1.-smoothstep(.06,.25,evPAA));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.45,.20),evPattern*.82);';
+  const motif='vec2 evGrid=vec2(atan(vO.x,vO.z)*2.54648,(vO.y/'+height+')*19.);evGrid.x+=.5*mod(floor(evGrid.y),2.);vec2 evPetal=fract(evGrid)-.5;float evPAA=max(fwidth(evGrid.x),fwidth(evGrid.y));vec2 evP1=vec2(evPetal.x/.035,(evPetal.y-.025)/.105);vec2 evP2=vec2((abs(evPetal.x)-.065)/.065,(evPetal.y+.03-abs(evPetal.x)*.7)/.034);float evLeaves=1.-smoothstep(.65,1.1,min(dot(evP1,evP1),dot(evP2,evP2)));float evStem=(1.-smoothstep(.010,.022,abs(evPetal.x)))*(1.-smoothstep(.08,.12,abs(evPetal.y+.06)));float evPattern=clamp(evLeaves+evStem*.7,0.,1.)*(1.-smoothstep(.06,.25,evPAA));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.45,.20),evPattern*.94);';
   const foot=meta.joints.footR,footL=meta.joints.footL;
   const laces=foot&&footL?'float evBootX=vO.x<0.?vO.x-('+foot[0].toFixed(6)+'):vO.x-('+footL[0].toFixed(6)+');float evBootY=(vO.y-('+lo+'))/'+span+';float evBootFront=smoothstep(.015,.055,vO.z);float evLaceWidth='+height+'*.021;float evLaceRows=1.-smoothstep(.045,.11,abs(fract((evBootY-.34)*8.)-.5));float evLaceMask=(1.-smoothstep(evLaceWidth*.75,evLaceWidth,abs(evBootX)))*smoothstep(.24,.34,evBootY)*(1.-smoothstep(.77,.84,evBootY))*evBootFront;float evLaceAA=1.-smoothstep(.015,.08,fwidth(evBootY));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.49,.31),evLaceRows*evLaceMask*evLaceAA*.90);':'';
   mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';let extra='';if(key==='hair'&&s.fragmentShader.includes('varying vec4 vC;'))extra=silk;else if(['dress','tunic','vest','boot','pouch'].includes(key))extra=stitch;if(age===1&&(key==='dress'||key==='shirt'))extra+='\n'+motif;if(age===1&&key==='boot')extra+='\n'+laces;if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+extra+'\n'+marker);};

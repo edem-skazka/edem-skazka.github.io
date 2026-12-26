@@ -24,8 +24,13 @@ const EDEM_EVA_MOTION=(()=>{
   add(B,'hips',w*(.012*breath*idle-.016*brake),w*.017*weight*idle,w*(.030*weight*idle-.034*turn));
   add(B,'chest',w*(.018*breath*idle+.030*go-.016*brake),w*(-.022*weight*idle+.032*turn),w*(-.026*weight*idle+.019*turn));
   add(B,'head',w*(-.011*breath*idle-.014*go),w*(-.020*turn),w*(.017*weight*idle+.012*turn));
+  // Counter-rotate the ribcage against the pelvis and keep the gaze steadier.
+  const stride=w*move*(.019+.023*run);
+  add(B,'hips',0,stride*Math.sin(step),0);
+  add(B,'chest',0,-1.55*stride*Math.sin(step-.22),0);
+  add(B,'head',0,.55*stride*Math.sin(step-.44),0);
   // Shoulders and wrists retain the source gait, with restrained secondary offsets.
-  const pend=Math.sin(step-.4)*move;
+  const pend=Math.sin(step-.4)*move*(1+.42*run);
   add(B,'armR',w*.030*pend,0,w*(-.018*idle-.020*turn));
   add(B,'armL',-w*.030*pend,0,w*(.018*idle-.020*turn));
   add(B,'foreR',w*.015*Math.cos(step-.6)*move,0,0);add(B,'foreL',-w*.015*Math.cos(step-.6)*move,0,0);
