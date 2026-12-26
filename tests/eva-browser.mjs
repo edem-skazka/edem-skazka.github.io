@@ -31,7 +31,7 @@ try{
    let verts=0;m.root.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)if(![p.getX(i),p.getY(i),p.getZ(i)].every(Number.isFinite))throw Error('Nonfinite position: '+o.name);verts+=p.count;});
    window.evaView=(angle,close=false)=>{const y=close?1.03:.59,d=close?.62:2.35;cam.position.set(Math.sin(angle)*d,y,Math.cos(angle)*d);cam.lookAt(0,y,0);renderer.render(sc,cam)};
    const skin=m.root.children.find(o=>o.name==='skin'),prevSkin=skin.material.onBeforeCompile;let skinPatch=false;
-   skin.material.onBeforeCompile=function(shader,r){prevSkin.call(this,shader,r);skinPatch=shader.fragmentShader.includes('evWarm')&&shader.fragmentShader.includes('*.000045+')};
+   skin.material.onBeforeCompile=function(shader,r){prevSkin.call(this,shader,r);skinPatch=shader.fragmentShader.includes('evWarm')&&shader.fragmentShader.includes('evProtect')&&shader.fragmentShader.includes('*.000045+')};
    window.evaView(0);
    if(!skinPatch)throw Error('Eva skin shader enhancement missing');
    const hairState=EDEM_EVA_HAIR.states.get(hair),expr=EDEM_EVA_EXPRESSION.states.get(m.root),emotion=EDEM_EVA_EMOTION.states.get(m.root);
