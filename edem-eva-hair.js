@@ -1,4 +1,4 @@
-/* Eva hair: preserve braid core; deterministic strand-level LOD and elastic secondary motion. */
+/* Eva hair: fitted scalp, swept crown locks, layered curls and elastic secondary motion. */
 const EDEM_EVA_HAIR=(()=>{
  const enabled=new URLSearchParams(location.search).get('art')!=='0',states=new WeakMap();
  const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)};
@@ -28,14 +28,79 @@ const EDEM_EVA_HAIR=(()=>{
    if(i%2===0)out.push({a:a+.035,phase:phase+.20,length:len-.012,thick:.25,layer:1.6,freq:.45*Math.sin(i),accent:true});
   }return out;
  }
+ // Scalp shell follows the actual head surface instead of retaining the old braid crown.
+ function crownSampler(m,meta){
+  const skin=m.parent?.children.find(o=>o.name==='skin'),g=skin?.geometry,p=g?.attributes.position,ix=g?.index;
+  if(!p||!ix)return null;
+  const H=meta.h,eye=meta.eyes[0][1],head=meta.joints.head,origin=new T3.Vector3(0,eye+H*.012,head[2]+H*.006);
+  const triangles=[],A=new T3.Vector3(),B=new T3.Vector3(),C=new T3.Vector3();
+  for(let i=0;i<ix.count;i+=3){
+   const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2);
+   if(Math.max(p.getY(a),p.getY(b),p.getY(c))<eye-H*.072)continue;
+   triangles.push([new T3.Vector3(p.getX(a),p.getY(a),p.getZ(a)),new T3.Vector3(p.getX(b),p.getY(b),p.getZ(b)),new T3.Vector3(p.getX(c),p.getY(c),p.getZ(c))]);
+  }
+  if(!triangles.length)return null;
+  const ray=new T3.Ray(origin.clone(),new T3.Vector3()),hit=new T3.Vector3(),dir=new T3.Vector3();
+  const N=48,R=18,grid=[];
+  function hairline(a){const front=Math.max(0,Math.cos(a)),back=Math.max(0,-Math.cos(a));return 1.58-.62*Math.pow(front,3)+.65*back+.035*Math.sin(a*2+.55);}
+  for(let j=0;j<=R;j++)for(let i=0;i<N;i++){
+   const a=i/N*2*Math.PI,theta=.025+(hairline(a)-.025)*j/R;
+   dir.set(Math.sin(a)*Math.sin(theta),Math.cos(theta),Math.cos(a)*Math.sin(theta));ray.direction.copy(dir);
+   let r=0;for(const tri of triangles){if(ray.intersectTriangle(tri[0],tri[1],tri[2],false,hit)){const d=hit.distanceTo(origin);if(d<H*.16)r=Math.max(r,d)}}
+   if(r===0)r=H/Math.sqrt((dir.x/.069)**2+(dir.y/.087)**2+(dir.z/.070)**2);
+   const part=Math.exp(-Math.pow(Math.sin((a-.23)*.5)/.09,2))*Math.sin(theta);
+   r+=H*(.006+.005*Math.sin(theta)-.0025*part);
+   grid.push(origin.clone().addScaledVector(dir,r));
+  }
+  function at(a,v){
+   const u=((a/(Math.PI*2)%1)+1)%1*N,k=Math.floor(u),l=(k+1)%N,t=u-k,w=cl(v)*R,j=Math.min(R-1,Math.floor(w)),f=w-j;
+   return grid[j*N+k].clone().lerp(grid[j*N+l],t).lerp(grid[(j+1)*N+k].clone().lerp(grid[(j+1)*N+l],t),f);
+  }
+  return {at,origin,N,R};
+ }
+ function addCrown(m,meta,data,index){
+  const c=crownSampler(m,meta);if(!c)return false;
+  const H=meta.h,TAU=Math.PI*2;
+  function push(p,n,t,u,v,seed,mode,ao=.92){
+   const id=data[0].length/3;data[0].push(p.x,p.y,p.z);data[1].push(n.x,n.y,n.z);data[2].push(ao);data[3].push(u,v,seed,mode);data[4].push(t.x,t.y,t.z);data[5].push(2,0,0,0);data[6].push(1,0,0,0);return id;
+  }
+  const {N,R}=c,start=data[0].length/3;
+  for(let j=0;j<=R;j++)for(let i=0;i<=N;i++){
+   const a=i/N*TAU,v=j/R,p=c.at(a,v),n=p.clone().sub(c.origin).normalize(),t=c.at(a,Math.min(1,v+.01)).sub(c.at(a,Math.max(0,v-.01))).normalize();
+   if(t.lengthSq()<.1)t.set(0,-1,0);
+   push(p,n,t,i/N,v,.019,120);
+   if(j<R&&i<N){const k=start+j*(N+1)+i;index.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}
+  }
+  // Flattened swept locks follow the scalp from the part to the hairline.
+  for(let k=0;k<42;k++){
+   const target=.02+TAU*k/42,side=Math.sin(target-.23)<0?-1:1,seed=(k+.5)/43;
+   const rings=22,sides=6,first=data[0].length/3;
+   function path(t){
+    const v=.075+.91*t,a=target+side*(.32*(1-t)+.12*Math.sin(t*Math.PI));
+    const p=c.at(a,v),n=p.clone().sub(c.origin).normalize();
+    return p.addScaledVector(n,H*(.003+.004*Math.sin(Math.PI*t)));
+   }
+   for(let j=0;j<=rings;j++){
+    const t=j/rings,p=path(t),normal=p.clone().sub(c.origin).normalize(),tangent=path(Math.min(1,t+.002)).sub(path(Math.max(0,t-.002))).normalize(),sideVec=new T3.Vector3().crossVectors(tangent,normal).normalize();
+    const width=H*(.0038+.005*Math.sin(Math.PI*t))*(.40+.60*sm(t/.2))*(.45+.55*sm((1-t)/.13)),depth=H*.0028*Math.max(.16,Math.sin(Math.PI*t));
+    for(let s=0;s<=sides;s++){const a=s/sides*TAU,nn=normal.clone().multiplyScalar(Math.cos(a)).addScaledVector(sideVec,Math.sin(a)).normalize(),q=p.clone().addScaledVector(normal,Math.cos(a)*depth).addScaledVector(sideVec,Math.sin(a)*width);
+     push(q,nn,tangent,s/sides,t,seed,100,.85+.12*Math.cos(a));
+     if(j<rings&&s<sides){const i=first+j*(sides+1)+s;index.push(i,i+1,i+sides+1,i+1,i+sides+2,i+sides+1)}
+    }
+   }
+  }
+  return true;
+ }
  function replaceLengths(m,meta){
   const g=m.geometry,p=g.attributes.position,neck=meta.joints.neck[1],H=meta.h,head=meta.joints.head;
   const keys=['position','normal','ao','cd','tg','skinIndex','skinWeight'],sizes=[3,3,1,4,3,4,4],A=keys.map(k=>g.attributes[k]);if(!g.index||A.some((a,i)=>!a||a.itemSize!==sizes[i]))return false;
   const data=keys.map(()=>[]),index=[],remap=new Map(),read=(a,i,j)=>j===0?a.getX(i):j===1?a.getY(i):j===2?a.getZ(i):a.getW(i);
   function vertex(i){if(remap.has(i))return remap.get(i);const k=data[0].length/3;remap.set(i,k);for(let j=0;j<A.length;j++)for(let c=0;c<sizes[j];c++)data[j].push(read(A[j],i,c));return k}
-  const src=g.index.array,cut=neck+H*.010;
-  for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2];if(Math.min(p.getY(a),p.getY(b),p.getY(c))>=cut)index.push(vertex(a),vertex(b),vertex(c))}
-  if(index.length<300)return false;
+  if(!addCrown(m,meta,data,index)){
+   const src=g.index.array,cut=neck+H*.010;
+   for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2];if(Math.min(p.getY(a),p.getY(b),p.getY(c))>=cut)index.push(vertex(a),vertex(b),vertex(c))}
+   if(index.length<300)return false;
+  }
   for(const sp of curlSpecs()){
    const segments=sp.accent?36:56,sides=sp.accent?5:8;
    const start=data[0].length/3;
