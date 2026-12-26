@@ -17,6 +17,30 @@ const EDEM_EVA=(()=>{
    return [X,Y,Z];
   };
  }
+ const surfaceDone=new WeakSet();
+ function evaSurfacePatch(source,key,center,sep,age){
+ if(key==='skin'){
+  const marker='#include <color_fragment>';
+  if(!source.includes(marker)||!source.includes('float skn('))return source;
+  const y=center[1].toFixed(6),z=center[2].toFixed(6),s=sep.toFixed(6),strength=age===1?'.19':age===2?'.15':'.12';
+  return source.replace(marker,marker+`\n{vec3 evF=(vO-vec3(0.,${y},${z}))/${s};float evFront=smoothstep(-.38,.12,evF.z);float evCheek=exp(-pow((abs(evF.x)-.68)/.32,2.)-pow((evF.y+.48)/.27,2.))*evFront;float evNose=exp(-pow(evF.x/.20,2.)-pow((evF.y+.38)/.25,2.))*evFront;float evWarm=clamp(evCheek*${strength}+evNose*.075,0.,.23);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,.79,.76),evWarm);}`);
+ }
+ if(key==='eyeL'||key==='eyeR'){
+  const old='float pu=smoothstep(.40+fw,.40-fw-.02,q);';
+  const old2='vec2 g=d.xy-vec2(-.17,.19);float hl=smoothstep(.105,.070,length(g*vec2(1.,.9)));g=d.xy-vec2(.16,-.20);hl+=.30*smoothstep(.075,.03,length(g));';
+  if(!source.includes(old)||!source.includes(old2))return source;
+  return source.replace(old,'float evFiberAA=1.-smoothstep(.012,.065,fwidth(th));float evFiber=.5+.5*sin(th*43.+q*12.+2.*nse(th*11.));ir*=mix(1.,.88+.24*evFiber,evFiberAA*(1.-smoothstep(.78,.96,q))*.48);float evRing=smoothstep(.48,.60,q)*(1.-smoothstep(.69,.83,q));ir=mix(ir,ir*vec3(1.14,1.08,.82),evRing*.30);float pu=1.-smoothstep(.38-fw,.40+fw,q);').replace(old2,'vec2 g=d.xy-vec2(-.17,.19);float hl=1.-smoothstep(.063,.106,length(g*vec2(1.,.86)));g=d.xy-vec2(.16,-.20);hl+=.22*(1.-smoothstep(.025,.063,length(g)));');
+ }
+ return source;
+}
+ function finishSurface(mesh,key,meta,age){
+  if(!['skin','eyeL','eyeR'].includes(key)||surfaceDone.has(mesh.material))return;
+  const mat=mesh.material,sep=Math.abs(meta.eyes[0][0]-meta.eyes[1][0]);if(!Number.isFinite(sep)||sep<.01)return;
+  const center=sculpt(meta,age,'skin')(0,(meta.eyes[0][1]+meta.eyes[1][1])/2,(meta.eyes[0][2]+meta.eyes[1][2])/2);
+  const prev=mat.onBeforeCompile,cache=mat.customProgramCacheKey.bind(mat);
+  mat.onBeforeCompile=function(s,r){prev.call(this,s,r);s.fragmentShader=evaSurfacePatch(s.fragmentShader,key,center,sep,age)};
+  mat.customProgramCacheKey=()=>cache()+'-eva-surface-'+(key==='skin'?age:'eye');surfaceDone.add(mat);
+ }
  function refine(mesh,key,meta,age){
   if(!enabled||!keys.has(key)||!meta.eyes||!meta.joints?.head)return false;
   const g=mesh.geometry,p=g.attributes.position,n=g.attributes.normal;if(!p||!n)return false;
@@ -27,7 +51,7 @@ const EDEM_EVA=(()=>{
    out.set(q,i*3);M.set((b[0]-q[0])/eps,(d[0]-q[0])/eps,(e[0]-q[0])/eps,(b[1]-q[1])/eps,(d[1]-q[1])/eps,(e[1]-q[1])/eps,(b[2]-q[2])/eps,(d[2]-q[2])/eps,(e[2]-q[2])/eps);
    N.copy(M).invert().transpose();v.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(N).normalize();norm.set([v.x,v.y,v.z],i*3);
   }
-  g.setAttribute('position',new T3.BufferAttribute(out,3));g.setAttribute('normal',new T3.BufferAttribute(norm,3));g.computeBoundingBox();g.computeBoundingSphere();return true;
+  g.setAttribute('position',new T3.BufferAttribute(out,3));g.setAttribute('normal',new T3.BufferAttribute(norm,3));g.computeBoundingBox();g.computeBoundingSphere();finishSurface(mesh,key,meta,age);return true;
  }
  return {enabled,refine,sculpt};
 })();
