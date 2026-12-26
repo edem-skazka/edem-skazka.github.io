@@ -20,6 +20,45 @@ const EDEM_EVA_FINISH=(()=>{
   geometry.setAttribute('skinIndex',new T3.BufferAttribute(I,4));geometry.setAttribute('skinWeight',new T3.BufferAttribute(W,4));
   const mesh=new T3.SkinnedMesh(geometry,material);mesh.name='Eva handcrafted ornament';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);mesh.bind(src.skeleton,src.bindMatrix.clone());return mesh;
  }
+ // Reference costume: burgundy neck ribbon and small antique brass buttons.
+ function referenceAnchor(mesh,x,y,H){
+  if(!mesh)return -1;
+  const p=mesh.geometry.attributes.position;let best=-Infinity,id=-1;
+  for(let i=0;i<p.count;i++){
+   const dx=p.getX(i)-x,dy=p.getY(i)-y,z=p.getZ(i);
+   if(Math.abs(dx)>H*.024||Math.abs(dy)>H*.025||z<H*.015)continue;
+   const score=z-3.5*Math.hypot(dx,dy);if(score>best){best=score;id=i}
+  }
+  return id;
+ }
+ function referenceBow(H){
+  const s=new T3.Shape(),r=H*.018;
+  s.moveTo(0,r*.15);s.bezierCurveTo(-r*.48,r*.40,-r*.86,r*.88,-r*1.10,r*.62);
+  s.bezierCurveTo(-r*1.25,r*.38,-r*1.18,-r*.28,-r*.88,-r*.37);s.lineTo(-r*.32,-r*.12);
+  s.lineTo(-r*.78,-r*1.12);s.lineTo(-r*.35,-r*.94);s.lineTo(0,-r*.32);
+  s.lineTo(r*.35,-r*.94);s.lineTo(r*.78,-r*1.12);s.lineTo(r*.32,-r*.12);
+  s.lineTo(r*.88,-r*.37);s.bezierCurveTo(r*1.18,-r*.28,r*1.25,r*.38,r*1.10,r*.62);
+  s.bezierCurveTo(r*.86,r*.88,r*.48,r*.40,0,r*.15);s.closePath();
+  return new T3.ExtrudeGeometry(s,{depth:r*.15,bevelEnabled:true,bevelSize:r*.07,bevelThickness:r*.05,bevelSegments:1,curveSegments:4,steps:1});
+ }
+ function referenceCostume(root,chest,collar,shirt,meta,list){
+  const H=meta.h,neck=meta.joints.neck[1],hip=meta.joints.hips[1],span=neck-hip;
+  if(!Number.isFinite(span)||span<H*.10)return;
+  const brass=new T3.MeshStandardMaterial({color:0x79542d,metalness:.55,roughness:.42,defines:{NOSNOW:1}});
+  const ribbon=new T3.MeshStandardMaterial({color:0x76182c,roughness:.76,side:T3.DoubleSide,defines:{NOSNOW:1}});
+  if(chest)for(const q of [.39,.55,.71]){
+   const id=referenceAnchor(chest,0,hip+span*q,H);if(id<0)continue;
+   const g=new T3.SphereGeometry(1,10,6),r=H*.0065;g.scale(r,r,r*.42);
+   const p=chest.geometry.attributes.position,o=ornament(chest,root,id,g,brass,-p.getX(id),0,r*.65);
+   if(o)list.push(o);
+  }
+  const y=neck-H*.015;
+  for(const src of [collar,shirt,chest]){
+   const id=referenceAnchor(src,0,y,H);if(id<0)continue;
+   const p=src.geometry.attributes.position,o=ornament(src,root,id,referenceBow(H),ribbon,-p.getX(id),0,H*.005);
+   if(o){list.push(o);break}
+  }
+ }
  function decorate(root,age,meta){
   if(!enabled||pieces.has(root))return;
   const list=[];pieces.set(root,list);
@@ -28,7 +67,8 @@ const EDEM_EVA_FINISH=(()=>{
   const gem=new T3.MeshStandardMaterial({color:0x548f76,metalness:.18,roughness:.23,emissive:0x183d29,emissiveIntensity:.12});
   const find=k=>root.children.find(o=>o.isSkinnedMesh&&o.name===k);
   const chest=find(age===1?'dress':age===2?'tunic':'vest');
-  if(chest){
+  if(age===1)referenceCostume(root,chest,find('collar'),find('shirt'),meta,list);
+  else if(chest){
    const id=anchor(chest,H*.022,H*.765,H),r=H*.016;
    if(id>=0){
     const base=new T3.SphereGeometry(1,12,8);base.scale(r,r*.88,r*.28);
