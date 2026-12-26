@@ -19,7 +19,29 @@ function isoH(o,x,z){const d=Math.hypot(x-o.x,z-o.z)+(fbm(x*.045+7,z*.045)-.5)*1
  return lerp(h,-6,sst(o.r*(o.r>90?.80:.74),o.r*1.06,d))}
 function hRaw(x,z){const far=Math.hypot(x,z);if(far>168){const o=isoAt(x,z);return o?isoH(o,x,z):-6}let h=.9+fbm(x*.022+3,z*.022+9)*2.9;const g=(p,a,r)=>a*Math.exp(-((dst(x,z,p)/r)**2));h+=g(P.mount,23,27)*(.72+.56*fbm(x*.07,z*.07))+g(P.peg,6,15)+g(P.hill,10,19)+g([32,-84],6,14)+g([-20,-26],2.5,13)+g([92,72],6,18);{const mg=Math.exp(-((dst(x,z,P.mount)/31)**2));if(mg>.02){const r1=1-Math.abs(fbm(x*.085+7,z*.085+2)*2-1),r2=1-Math.abs(fbm(x*.21+3,z*.21+9)*2-1);h+=mg*Math.min(1,.15+dst(x,z,P.mount)/9)*(r1*r1*r1*9-3.6+r2*r2*2.6-1.1)}const k=sst(3.5,8,h)*(1-mg);if(k>0)h+=k*((fbm(x*.075+11,z*.075)-.5)*3.4+(1-Math.abs(fbm(x*.2,z*.2+5)*2-1)-.6)*1.5)}const fl=(p,l,a,b)=>{h=lerp(l,h,sst(a,b,dst(x,z,p)))};fl(P.vil,1.7,14,25);fl(P.tree,3.0,17,30);fl(P.forest,2.2,8,17);fl(P.orch,2.1,9,20);fl(P.home,1.9,8,15);fl(P.west,2.0,7,16);fl([-40,-60],2.4,5,11);
  h=lerp(-3.4,h,sst(12,22,dst(x,z,P.lake)));h=lerp(-2.0,h,sst(2.2,7.5,segD(x,z,RIV)+fbm(x*.1,z*.1)*1.2-.6));const q=Math.hypot(x,z)+(fbm(x*.03+20,z*.03)-.5)*26;return lerp(h,-6,sst(126,152,q))}
-const HM=new Float32Array((HN+1)*(HN+1));for(let j=0;j<=HN;j++)for(let i=0;i<=HN;i++)HM[j*(HN+1)+i]=hRaw((i/HN-.5)*SZ,(j/HN-.5)*SZ);
+// Open ocean has constant height -6. Evaluate the original height function only near island bounds; keep grid resolution and interpolation unchanged.
+function fillTerrainHeights(out,steps,size,regions,heightAt){
+ const stride=steps+1,scale=steps/size;
+ out.fill(-6);
+ const bounds=[{x:0,z:0,r:168},...regions.map(o=>({x:o.x,z:o.z,r:o.r*1.25}))];
+ for(let j=0;j<=steps;j++){
+  const z=(j/steps-.5)*size, spans=[];
+  for(const b of bounds){
+   const dz=z-b.z;if(Math.abs(dz)>b.r+1e-8)continue;
+   const dx=Math.sqrt(Math.max(0,b.r*b.r-dz*dz));
+   const lo=Math.max(0,Math.floor((b.x-dx+size*.5)*scale)-1);
+   const hi=Math.min(steps,Math.ceil((b.x+dx+size*.5)*scale)+1);
+   if(lo<=hi)spans.push([lo,hi]);
+  }
+  spans.sort((a,b)=>a[0]-b[0]);
+  let last=-1;
+  for(const [lo,hi] of spans){
+   for(let i=Math.max(lo,last+1);i<=hi;i++)out[j*stride+i]=heightAt((i/steps-.5)*size,z);
+   last=Math.max(last,hi);
+  }
+ }
+}
+const HM=new Float32Array((HN+1)*(HN+1));fillTerrainHeights(HM,HN,SZ,ISO,hRaw);
 function HT(x,z){const u=clamp((x/SZ+.5)*HN,0,HN-.001),v=clamp((z/SZ+.5)*HN,0,HN-.001),i=u|0,j=v|0,f=u-i,g=v-j,o=j*(HN+1)+i;return (HM[o]*(1-f)+HM[o+1]*f)*(1-g)+(HM[o+HN+1]*(1-f)+HM[o+HN+2]*f)*g}
 const ISL=[{x:-46,z:22,y:23,r:9.5},{x:78,z:-92,y:33,r:11},{x:0,z:-4,y:46,r:12}];
 // ---------- платформы, ящики, стены: на них можно стоять и забираться ----------
