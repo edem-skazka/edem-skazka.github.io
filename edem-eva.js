@@ -4,9 +4,22 @@ const EDEM_EVA=(()=>{
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
  const keys=new Set(['skin','eyeL','eyeR','lash','brow','hair']);
+ function referenceFace(x,y,z,ey,ez,sep){
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const bell=(v,c,r)=>Math.exp(-(((v-c)/r)**2));
+ const X=x/sep,Y=(y-ey)/sep,Z=(z-ez)/sep,A=Math.abs(X);
+ const front=smooth((Z+.62)/.52)*(1-smooth((Z-1.05)/.5));
+ const cheek=bell(A,.71,.28)*bell(Y,-.53,.40)*front;
+ const jaw=bell(Y,-1.22,.47)*smooth((Z+1.15)/.7);
+ const nose=bell(X,0,.22)*bell(Y,-.43,.27)*front;
+ const bridge=bell(X,0,.16)*bell(Y,-.13,.36)*front;
+ const mouth=bell(A,.32,.16)*bell(Y,-.99,.20)*front;
+ const chin=bell(X,0,.40)*bell(Y,-1.37,.30)*front;
+ return [x+sep*(Math.sign(x)*(.032*cheek)-X*.027*jaw),y+sep*(.022*cheek+.027*mouth+.018*chin),z+sep*(.055*cheek-.022*nose-.015*bridge+.016*chin)];
+}
  function sculpt(meta,age,key){
   const eyes=meta.eyes,H=meta.joints.head,ey=(eyes[0][1]+eyes[1][1])/2,ez=(eyes[0][2]+eyes[1][2])/2,sep=Math.abs(eyes[0][0]-eyes[1][0]),a=age===1?1:age===2?.75:.45;
-  const r=sep*.49,scale=.24*a;
+  const r=sep*.49,scale=(age===1?.13:.24)*a;
   return (x,y,z)=>{
    let X=x,Y=y,Z=z;
    for(const c of eyes){const dx=x-c[0],dy=y-c[1],dz=z-c[2],d=Math.hypot(dx,dy,dz*.62),w=1-smooth((d-r*.60)/(r*.40));X+=dx*scale*w;Y+=dy*scale*w;Z+=dz*scale*.40*w;}
@@ -14,7 +27,7 @@ const EDEM_EVA=(()=>{
    const width=1+a*neck*(.05+.06*upper+.035*cheek-.055*chin);
    X*=width;Y=H[1]+(Y-H[1])*(1+.055*a*neck);Z=H[2]+(Z-H[2])*(1+.025*a*neck);
    if(key==='hair'){const crown=smooth((y-ey)/(sep*1.15));X*=1+.065*a*crown;Y+=sep*.085*a*crown;Z=H[2]+(Z-H[2])*(1+.055*a*crown);}
-   return [X,Y,Z];
+   return age===1&&key!=='hair'?referenceFace(X,Y,Z,ey,ez,sep):[X,Y,Z];
   };
  }
  const surfaceDone=new WeakSet();
