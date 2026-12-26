@@ -32,7 +32,10 @@ function rhExt(hid){for(const x of RHX){const E=x.E,m=x.m;if(!rhShown(E.root)){i
 async function rhLoad(nm,age){const key=((RH9.file||{})[nm]||nm)+(age>1?age:''),q='';
  const[J,B,map]=await Promise.all([fetch('r/'+key+'.json'+q).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('r/'+key+'.bin'+q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T3.TextureLoader().loadAsync('r/'+key+'_skin.jpg'+q)]);
  map.colorSpace=T3.SRGBColorSpace;map.anisotropy=8;
- const M=KMAT(T3,{...RH9.col[nm],map}),root=new T3.Group(),bones={},P=J._.joints;
+ const evaRef=nm==='eva'&&new URLSearchParams(location.search).get('art')!=='0';
+ const palette=evaRef?{iris:'#80502f',hair:['#57331f','#b78b58'],lash:'#30201a',brow:'#785032'}:{};
+ const M=KMAT(T3,{...RH9.col[nm],...palette,map}),root=new T3.Group(),bones={},P=J._.joints;
+ if(evaRef){const colors={dress:'#a32939',shirt:'#a32939',red:'#a32939',collar:'#a32939',stocking:'#e8decb',boot:'#62412c',vest:'#527da6',tunic:'#527da6'};for(const k in colors)if(M[k])M[k].color.set(colors[k]);}
  for(const n of RH9.names){const b=new T3.Bone(),p=RH9.par[n],o=p?P[p]:[0,0,0];b.position.set(P[n][0]-o[0],P[n][1]-o[1],P[n][2]-o[2]);(p?bones[p]:root).add(b);bones[n]=b;b.userData.o=b.position.clone()}
  root.updateMatrixWorld(true);const sk=new T3.Skeleton(RH9.names.map(n=>bones[n])),cloth={};
  for(const k in J){if(k==='_')continue;const e=J[k],g=new T3.BufferGeometry(),at=(A,o,c,norm)=>new T3.BufferAttribute(new A(B,o,e.n*c),c,norm);
@@ -58,7 +61,7 @@ function rhWiz(m){const g=m.root,was=new Set(g.children);for(const n of RH9.name
 const rhGrey=['top','sk','leg','sh'];
 function rhDress(m,i,H){const f=(typeof TNT==='function'?TNT(i,G.fit[i]):0)||FL(i)[G.fit[i]]||{};
  if(m.nm==='eva'&&typeof EDEM_EVA_FINISH!=='undefined')EDEM_EVA_FINISH.wear(m,f);
- for(const k in m.cloth){const c=m.cloth[k],col=f.wiz?0:k==='stocking'||k==='trousers'||k==='denim'?f.leg||(k!=='stocking'&&f.sk):k==='boot'?f.sh:c.y>m.P.hips[1]?f.top:f.sk;if(col)c.mat.color.set(col);else c.mat.color.copy(c.o)}
+ for(const k in m.cloth){const c=m.cloth[k],col=f.wiz?0:k==='stocking'||k==='trousers'||k==='denim'?f.leg||(k!=='stocking'&&f.sk):k==='boot'?f.sh:c.y>m.P.hips[1]?f.top:f.sk;if(m.nm==='eva'&&Number(m.age)===1&&G.fit[i]===0&&!f.wiz&&new URLSearchParams(location.search).get('art')!=='0')c.mat.color.copy(c.o);else if(col)c.mat.color.set(col);else c.mat.color.copy(c.o)}
  if(f.wiz&&!m.wiz&&window.WIZ&&/paul|arin|eva|adam|agn/.test(m.nm))m.wiz=rhWiz(m);for(const o of m.wiz||[])o.visible=!!f.wiz;
  // украшения прежнего наряда (короны, крылья, шапки) переносим на новую фигуру
  for(const o of m.held)o.removeFromParent();m.held=[];if(f.wiz)return;

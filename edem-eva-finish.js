@@ -64,12 +64,11 @@ const EDEM_EVA_FINISH=(()=>{
   const list=[];pieces.set(root,list);
   const H=meta.h;if(!Number.isFinite(H)||H<.5)return;
   const gold=new T3.MeshStandardMaterial({color:0xb89656,metalness:.64,roughness:.39});
-  const gem=new T3.MeshStandardMaterial({color:0x548f76,metalness:.18,roughness:.23,emissive:0x183d29,emissiveIntensity:.12});
+  const gem=new T3.MeshStandardMaterial({color:0x214e9a,metalness:.22,roughness:.23,emissive:0x102348,emissiveIntensity:.07});
   const find=k=>root.children.find(o=>o.isSkinnedMesh&&o.name===k);
   const chest=find(age===1?'dress':age===2?'tunic':'vest');
-  if(age===1)referenceCostume(root,chest,find('collar'),find('shirt'),meta,list);
-  else if(chest){
-   const id=anchor(chest,H*.022,H*.765,H),r=H*.016;
+  if(chest){
+   const id=anchor(chest,0,H*.765,H),r=H*.013;
    if(id>=0){
     const base=new T3.SphereGeometry(1,12,8);base.scale(r,r*.88,r*.28);
     const stone=new T3.SphereGeometry(1,12,8);stone.scale(r*.54,r*.60,r*.36);
@@ -90,7 +89,7 @@ const EDEM_EVA_FINISH=(()=>{
   const prev=mat.onBeforeCompile,cache=mat.customProgramCacheKey.bind(mat);let patch='';
   if(key==='hair'){
    patch='float evY=vO.y/'+height+'; float evLight=0.86+0.17*smoothstep(0.60,1.03,evY); diffuseColor.rgb*=vec3(1.035,1.012,0.96)*evLight;';
-   if(age<3)patch+='float evBraid=smoothstep(0.025,0.045,-vO.x)*(1.-smoothstep(.72,.78,evY))*smoothstep(.045,.075,vO.z);float evBand=(1.-smoothstep(.004,.011,abs(evY-0.594)))*evBraid; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.058,.075),evBand*.87);';
+   if(false)patch+='float evBraid=smoothstep(0.025,0.045,-vO.x)*(1.-smoothstep(.72,.78,evY))*smoothstep(.045,.075,vO.z);float evBand=(1.-smoothstep(.004,.011,abs(evY-0.594)))*evBraid; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.058,.075),evBand*.87);';
   }else if(key==='boot'){
    patch='float evY=(vO.y-'+lo+')/'+span+';float evBand=(1.-smoothstep(.012,.026,abs(evY-.89)))*(1.-smoothstep(.01,.05,length(fwidth(vO))*90.));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.12,.87),evBand*.65);';
   }else if(key==='pouch'||key==='collar'){
