@@ -42,10 +42,29 @@ if(PHONE)NYR.traverse(o=>{if(o.isMesh&&o.material!==XLM)o.castShadow=false});
 const HDG=['wreath','crown','tiara','ice','antler','beanie','helm','pom'],HATS=[0,1].map(i=>{const g=new T3.Group(),rd_=new T3.MeshStandardMaterial({color:'#a3141c',roughness:.93}),wh=new T3.MeshStandardMaterial({color:'#efe9e0',roughness:1}),r=i?.150:.134;rd_.defines={STANDARD:'',NOSNOW:1};wh.defines={STANDARD:'',NOSNOW:1};const cu=new T3.CatmullRomCurve3([V3(0,0,0),V3(0,.08,-.005),V3(.015,.15,-.03),V3(.06,.19,-.07),V3(.115,.165,-.10)]),n=26,q=16,p=[],ix=[];for(let a=0;a<=n;a++){const u=a/n,c=cu.getPoint(u),w=r*(1-u*.93)*(1+.03*S(u*30));for(let b=0;b<=q;b++){const t=b/q*6.283;p.push(c.x+C(t)*w,c.y+S(t)*w*.25*u,c.z+S(t)*w*1.04);if(a<n&&b<q){const o=a*(q+1)+b;ix.push(o,o+q+1,o+1,o+1,o+q+1,o+q+2)}}}rd_.side=2;const m=new T3.Mesh(mkG(p,null,null,null,ix),rd_);m.castShadow=true;g.add(m);const f=new T3.TorusGeometry(r*1.01,.026,12,40),fp=f.attributes.position;for(let k=0;k<fp.count;k++){const j=1+.05*S(k*12.9);fp.setXYZ(k,fp.getX(k)*j,fp.getY(k)*j,fp.getZ(k)*(1+.2*S(k*7.1)))}f.computeVertexNormals();const t=new T3.Mesh(f,wh);t.rotation.x=Math.PI/2;t.castShadow=true;g.add(t);const b=new T3.Mesh(new T3.SphereGeometry(.036,16,12),wh);b.position.set(.125,.15,-.105);g.add(b);g.position.set(0,i?.190:.222,-.025);g.rotation.x=-.16;(i?AD.A:EV.E).B.head.add(g);g.visible=false;return g});
 function hats(){HATS.forEach((g,i)=>{const f=FL(i)[G.fit[i]]||{};g.visible=!f.suit&&SE.k===3&&!(f.a||[]).some(k=>HDG.includes(k))})}
 // ---------- ход погоды ----------
+function weatherLight(n,o,out){
+ n=Math.max(0,Math.min(1,Number.isFinite(n)?n:0));o=Math.max(0,Math.min(1,Number.isFinite(o)?o:0));
+ const day=6.6*(1-.78*o),night=2*(1-.42*o);
+ out.sun=day+(night-day)*n;
+ out.hemi=1.12+(.62-1.12)*n+(.60-.42*n)*o;
+ out.fill=(.58+(.42-.58)*n)*(1-.25*o);
+ out.night=n;out.cloud=o;return out;
+}
+const EDEM_WLIGHT={value:{},sunDay:new T3.Color('#ffdbad'),sunNight:new T3.Color('#9fb8ff'),cloudDay:new T3.Color('#dbe5f3'),cloudNight:new T3.Color('#7b93c9'),fogNight:new T3.Color().setRGB(.020,.032,.070),fogCloud:new T3.Color().setRGB(.49,.51,.56),fogNightCloud:new T3.Color().setRGB(.032,.047,.080),tmp:new T3.Color()};
+function applyWeatherLight(){
+ if(G.uw)return;
+ const p=EDEM_WLIGHT,v=weatherLight(NGT,WE.ov,p.value),n=v.night,o=v.cloud;
+ sun.intensity=v.sun;if(HEM_)HEM_.intensity=v.hemi;
+ if(HOME.in||G.room)return;
+ fill.intensity=v.fill;
+ p.tmp.lerpColors(p.cloudDay,p.cloudNight,n);sun.color.lerpColors(p.sunDay,p.sunNight,n).lerp(p.tmp,o*.62);
+ p.tmp.lerpColors(p.fogCloud,p.fogNightCloud,n);sc.fog.color.lerpColors(FOG,p.fogNight,n).lerp(p.tmp,o*.46);
+}
+
 let NYT=0,SEB=-1;function seasonTick(dt){const live=!ST.on&&G.st!=='title';if(live&&SE.first){SE.first=0;const s=G.f.se;SE.k=s===undefined?seNow():s;G.f.se=SE.k;SE.v=[0,1,2].map(i=>+(SE.k===[0,2,3][i]));WE.k=SE.k===3?'snow':'clear';hats();if(SE.k===3&&!G.f.nyh){G.f.nyh=1;setTimeout(()=>say('se3',3.4,'q',SEN[3]),60000)}}
  if(G.st==='play'&&!TUT.on){if((WE.t-=dt)<0){const w=WE.k,r=Math.random();const T=[[.42,'rain'],[.55,'cloud'],[1,'clear']],U={0:[[.34,'rain'],[.5,'cloud'],[1,'clear']],1:[[.22,'rain'],[.4,'cloud'],[1,'clear']],2:[[.36,'rain'],[.5,'fog'],[.62,'cloud'],[1,'clear']],3:[[.55,'snow'],[.65,'fog'],[1,'clear']]}[SE.k];WE.k=U.find(u=>r<u[0])[1];if(w==='rain'){WE.k='clear';if(SE.k!==3){WE.rb=1;setTimeout(()=>say('we_b',2,'low'),5000)}}WE.t=WE.k==='clear'?rnd(80,130):rnd(45,75);if(WE.k==='rain'&&w!=='rain')say('we_r',2,'low');if(WE.k==='snow'&&w!=='snow')say('we_s',1.6,'low')}}
  const k=1-Math.exp(-dt*.7),T=[SE.k===0,SE.k===2,SE.k===3];for(let i=0;i<3;i++){SE.v[i]+=(+T[i]-SE.v[i])*k;if(Math.abs(SE.v[i]-T[i])<.004)SE.v[i]=+T[i]}const w=WE.k,to=(a,b,s=.35)=>a+(b-a)*(1-Math.exp(-dt*s));WE.ov=to(WE.ov,w==='rain'?1:w==='snow'?.55:w==='fog'?.8:w==='cloud'?.6:0);WE.pr=to(WE.pr,w==='rain'||w==='snow'?1:0,.5);WE.fo=to(WE.fo,w==='fog'?5:w==='rain'?1.6:w==='snow'?1.3:0);WE.wet=to(WE.wet,w==='rain'?1:0,w==='rain'?.12:.05);WE.rb=Math.max(0,WE.rb-dt/45);
- SEA[0]=live?SE.v[0]:0;SEA[1]=live?SE.v[1]:0;SEA[2]=live?SE.v[2]:0;SEA[3]=live?WE.wet:0;UO.value=WE.ov;HDN.v=1+WE.fo;sun.intensity=6.6*(1-.78*WE.ov);if(HEM_)HEM_.intensity=1.12+.60*WE.ov;
+ SEA[0]=live?SE.v[0]:0;SEA[1]=live?SE.v[1]:0;SEA[2]=live?SE.v[2]:0;SEA[3]=live?WE.wet:0;UO.value=WE.ov;HDN.v=1+WE.fo;applyWeatherLight();
  const a=PRC_[0],rn=w==='rain'||w!=='snow'&&SE.k!==3;a.material.uniforms.uM.value=rn?0:1;a.material.uniforms.uA.value=WE.pr;a.visible=WE.pr>.03&&live&&!HOME.in;a.geometry.instanceCount=(a.N*WE.pr*(rn?1:.8))|0;a.material.uniforms.uC.value.copy(cam.position);const b=PRC_[1],lf=Math.max(SE.v[1],SE.v[0]*.8);b.material.uniforms.uM.value=2;b.material.uniforms.uF.value=SE.v[0]>SE.v[1]?1:0;b.material.uniforms.uA.value=lf;b.visible=lf>.05&&live&&!HOME.in;b.geometry.instanceCount=(90*lf)|0;b.material.uniforms.uC.value.copy(cam.position);
  RBW.visible=WE.rb>.02;if(RBW.visible){RBW.material.uniforms.k.value=Math.min(1,WE.rb*3)*(1-WE.ov);RBW.position.set(cam.position.x-SD.x*300,-25,cam.position.z-SD.z*300);RBW.rotation.y=Math.atan2(SD.x,SD.z)}
  const wi=SE.v[2]>.5;if(SEB!==+wi){SEB=+wi;NYR.visible=wi;for(const o of NYO)o.off=!wi;for(const t of IMPS)if(t.mw)t.im.map=wi?t.mw:t.ms;for(const D of DYT)if(TKD[D.t.n][1]!=='pine'&&TKD[D.t.n][1]!=='ash')D.l.castShadow=!wi;for(const l of BF)l.visible=!wi;}
