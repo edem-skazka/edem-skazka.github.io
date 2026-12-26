@@ -153,7 +153,7 @@ const EDEM_EVA_FINISH=(()=>{
   }
  }
  function finish(mesh,key,age,meta){
-  if(!enabled||done.has(mesh.material)||!['hair','dress','tunic','vest','boot','pouch','collar'].includes(key))return;
+  if(!enabled||done.has(mesh.material)||!['hair','dress','tunic','vest','boot','pouch','collar','shirt'].includes(key))return;
   const mat=mesh.material,H=meta.h;if(!Number.isFinite(H)||H<.5)return;
   mesh.geometry.computeBoundingBox();const B=mesh.geometry.boundingBox;
   const lo=B.min.y.toFixed(5),span=Math.max(.001,B.max.y-B.min.y).toFixed(5),height=H.toFixed(5);
@@ -165,14 +165,19 @@ const EDEM_EVA_FINISH=(()=>{
    patch='float evY=(vO.y-'+lo+')/'+span+';float evBand=(1.-smoothstep(.012,.026,abs(evY-.89)))*(1.-smoothstep(.01,.05,length(fwidth(vO))*90.));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.12,.87),evBand*.65);';
   }else if(key==='pouch'||key==='collar'){
    patch='float evY=(vO.y-'+lo+')/'+span+';float evEdge=1.-smoothstep(.012,.035,abs(evY-.90));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.37,.14),evEdge*.60);';
-  }else if(key==='dress'){
-   patch=''; // existing dress embroidery is supplied by edemHeroArt; add stitching only.
+  }else if(key==='dress'||key==='shirt'){
+   patch=''; // dress hem already has embroidery; add small scattered motifs separately.
   }else{
    patch='float evY=(vO.y-'+lo+')/'+span+';float evA=atan(vO.x,vO.z);float evLine=.085+.018*sin(evA*10.);float evAA=clamp(length(fwidth(vO))*100.,0.,1.);float evVine=1.-smoothstep(.005,.014+evAA*.016,abs(evY-evLine));float evU=fract(evA*10./6.2831853)-.5;float evLeaf=1.-smoothstep(.8,1.,pow(abs((evU-.16)/.14),2.)+pow(abs((evY-evLine-.024)/.018),2.));float evTrim=1.-smoothstep(.004,.012,abs(evY-.030));float evGold=clamp(evVine+evLeaf+evTrim,0.,1.)*(1.-evAA*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.37,.13),evGold*.80);';
   }
   const stitch='float evStitchAA=clamp(length(fwidth(vO))*180.,0.,1.);float evStitchY=(vO.y-('+lo+'))/'+span+';float evStitchA=atan(vO.x,vO.z);float evStitchLine=.12+.009*cos(evStitchA*6.);float evStitchDash=1.-smoothstep(.28,.46,abs(fract(evStitchA*32./6.2831853)-.5));float evStitch= (1.-smoothstep(.005,.014,abs(evStitchY-evStitchLine)))*evStitchDash*(1.-evStitchAA);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.40,1.24,1.02)+vec3(.018,.011,.005),evStitch*.72);';
   const silk='float evStrandCoord=vC.x*max(vC.w,1.);float evStrandAA=1.-smoothstep(.35,1.25,fwidth(evStrandCoord));float evStrand=1.-smoothstep(.10,.38,abs(fract(evStrandCoord)-.5));float evTint=evStrand*evStrandAA*(.55+.45*sin(vO.y*47.+vC.z*13.));diffuseColor.rgb*=1.+evTint*.11;';
-  mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';let extra='';if(key==='hair'&&s.fragmentShader.includes('varying vec4 vC;'))extra=silk;else if(['dress','tunic','vest','boot','pouch'].includes(key))extra=stitch;if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+extra+'\n'+marker);};
+
+  // Repeated small three-leaf embroidery, stable in rest space.
+  const motif='vec2 evGrid=vec2(atan(vO.x,vO.z)*2.54648,(vO.y/'+height+')*19.);evGrid.x+=.5*mod(floor(evGrid.y),2.);vec2 evPetal=fract(evGrid)-.5;float evPAA=max(fwidth(evGrid.x),fwidth(evGrid.y));vec2 evP1=vec2(evPetal.x/.035,(evPetal.y-.025)/.105);vec2 evP2=vec2((abs(evPetal.x)-.065)/.065,(evPetal.y+.03-abs(evPetal.x)*.7)/.034);float evLeaves=1.-smoothstep(.65,1.1,min(dot(evP1,evP1),dot(evP2,evP2)));float evStem=(1.-smoothstep(.010,.022,abs(evPetal.x)))*(1.-smoothstep(.08,.12,abs(evPetal.y+.06)));float evPattern=clamp(evLeaves+evStem*.7,0.,1.)*(1.-smoothstep(.06,.25,evPAA));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.45,.20),evPattern*.82);';
+  const foot=meta.joints.footR,footL=meta.joints.footL;
+  const laces=foot&&footL?'float evBootX=vO.x<0.?vO.x-('+foot[0].toFixed(6)+'):vO.x-('+footL[0].toFixed(6)+');float evBootY=(vO.y-('+lo+'))/'+span+';float evBootFront=smoothstep(.015,.055,vO.z);float evLaceWidth='+height+'*.021;float evLaceRows=1.-smoothstep(.045,.11,abs(fract((evBootY-.34)*8.)-.5));float evLaceMask=(1.-smoothstep(evLaceWidth*.75,evLaceWidth,abs(evBootX)))*smoothstep(.24,.34,evBootY)*(1.-smoothstep(.77,.84,evBootY))*evBootFront;float evLaceAA=1.-smoothstep(.015,.08,fwidth(evBootY));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.49,.31),evLaceRows*evLaceMask*evLaceAA*.90);':'';
+  mat.onBeforeCompile=function(s,r){prev.call(this,s,r);if(!s.fragmentShader.includes('vO'))return;const marker='#include <roughnessmap_fragment>';let extra='';if(key==='hair'&&s.fragmentShader.includes('varying vec4 vC;'))extra=silk;else if(['dress','tunic','vest','boot','pouch'].includes(key))extra=stitch;if(age===1&&(key==='dress'||key==='shirt'))extra+='\n'+motif;if(age===1&&key==='boot')extra+='\n'+laces;if(s.fragmentShader.includes(marker))s.fragmentShader=s.fragmentShader.replace(marker,patch+'\n'+extra+'\n'+marker);};
   mat.customProgramCacheKey=()=>cache()+'-eva-finish-'+key+'-'+age+'-'+lo+'-'+span;done.add(mat);
  }
  function wear(m,fit){const list=pieces.get(m.root);if(list)for(const o of list)o.visible=!fit.wiz&&(!o.userData.evaReferenceOnly||m.referenceFit!==false)}
