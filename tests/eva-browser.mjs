@@ -30,7 +30,7 @@ try{
    if(!named['Eva blue embroidered vest']||!named['Eva golden headband']||!named['Eva headband studs'])throw Error('Reference geometry missing: '+JSON.stringify(named));
    let verts=0;m.root.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)if(![p.getX(i),p.getY(i),p.getZ(i)].every(Number.isFinite))throw Error('Nonfinite position: '+o.name);verts+=p.count;});
    window.evaView=(angle,close=false)=>{const y=close?1.03:.59,d=close?.62:2.35;cam.position.set(Math.sin(angle)*d,y,Math.cos(angle)*d);cam.lookAt(0,y,0);renderer.render(sc,cam)};
-   const skin=m.root.children.find(o=>o.name==='skin'),prevSkin=skin.material.onBeforeCompile;let skinPatch=false;
+   const skin=m.root.children.find(o=>o.name==='skin');if(skin.geometry.index.count!==84000)throw Error('Face subdivision missing');const prevSkin=skin.material.onBeforeCompile;let skinPatch=false;
    skin.material.onBeforeCompile=function(shader,r){prevSkin.call(this,shader,r);skinPatch=shader.fragmentShader.includes('evWarm')&&shader.fragmentShader.includes('evProtect')&&shader.fragmentShader.includes('*.000045+')};
    window.evaView(0);
    if(!skinPatch)throw Error('Eva skin shader enhancement missing');

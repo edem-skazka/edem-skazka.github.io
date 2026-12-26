@@ -83,6 +83,36 @@ const EDEM_EVA=(()=>{
    }cur=next;
   }return cur;
  }
+ // One shared-edge subdivision pass with bounded tangent-plane smoothing.
+ // Preserve original UVs, AO and skinning; morphs are constructed after this pass.
+ function subdivideFace(g,meta){
+  const attrs=g.attributes,keys=['position','normal','uv','ao','skinIndex','skinWeight'],sizes=[3,3,2,1,4,4];
+  if(!g.index||keys.some((k,i)=>!attrs[k]||attrs[k].itemSize!==sizes[i]))return false;
+  const data=keys.map(()=>[]),p=attrs.position,n=attrs.normal,si=attrs.skinIndex,sw=attrs.skinWeight;
+  const read=(a,i,j)=>j===0?a.getX(i):j===1?a.getY(i):j===2?a.getZ(i):a.getW(i);
+  for(let i=0;i<p.count;i++)for(let k=0;k<keys.length;k++)for(let j=0;j<sizes[k];j++)data[k].push(read(attrs[keys[k]],i,j));
+  const edges=new Map(),indices=[],sep=Math.abs(meta.eyes[0][0]-meta.eyes[1][0]),ey=meta.eyes[0][1],ez=meta.eyes[0][2];
+  function mid(a,b){
+   const key=Math.min(a,b)+':'+Math.max(a,b);if(edges.has(key))return edges.get(key);
+   const id=data[0].length/3;edges.set(key,id);
+   const A=new T3.Vector3(p.getX(a),p.getY(a),p.getZ(a)),B=new T3.Vector3(p.getX(b),p.getY(b),p.getZ(b)),na=new T3.Vector3(n.getX(a),n.getY(a),n.getZ(a)).normalize(),nb=new T3.Vector3(n.getX(b),n.getY(b),n.getZ(b)).normalize(),M=A.clone().lerp(B,.5);
+   const y=(M.y-ey)/sep,x=M.x/sep,z=(M.z-ez)/sep;
+   const mouth=Math.exp(-(x*x/.32+(y+.99)*(y+.99)/.09)),eye=Math.exp(-((Math.abs(x)-.52)**2/.23+y*y/.12));
+   if(y> -1.8&&y<1.65&&z>-.65&&Math.abs(x)<1.45&&na.dot(nb)>.55){
+    const Q=M.clone().addScaledVector(na,-M.clone().sub(A).dot(na)*.5).addScaledVector(nb,-M.clone().sub(B).dot(nb)*.5);
+    const d=Q.sub(M),limit=Math.min(A.distanceTo(B)*.15,sep*.018);
+    if(d.length()>limit)d.setLength(limit);M.addScaledVector(d,.85*(1-.85*Math.max(mouth,eye)));
+   }
+   const N=na.add(nb).normalize();data[0].push(M.x,M.y,M.z);data[1].push(N.x,N.y,N.z);
+   for(let k=2;k<=3;k++)for(let j=0;j<sizes[k];j++)data[k].push((read(attrs[keys[k]],a,j)+read(attrs[keys[k]],b,j))*.5);
+   const weights=new Map();for(const v of [a,b])for(let j=0;j<4;j++){const k=read(si,v,j),w=read(sw,v,j)*.5;weights.set(k,(weights.get(k)||0)+w)}
+   const top=[...weights].sort((x,y)=>y[1]-x[1]).slice(0,4),sum=top.reduce((s,q)=>s+q[1],0);for(let j=0;j<4;j++){data[4].push(top[j]?.[0]||0);data[5].push(sum>0?(top[j]?.[1]||0)/sum:j===0?1:0)}
+   return id;
+  }
+  const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const a=ix[i],b=ix[i+1],c=ix[i+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);indices.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
+  for(let k=0;k<keys.length;k++)g.setAttribute(keys[k],new T3.BufferAttribute(k===4?new Uint16Array(data[k]):new Float32Array(data[k]),sizes[k]));
+  g.setIndex(indices);return true;
+ }
  function refine(mesh,key,meta,age){
   if(!enabled||!keys.has(key)||!meta.eyes||!meta.joints?.head)return false;
   const g=mesh.geometry,p=g.attributes.position,n=g.attributes.normal;if(!p||!n)return false;
@@ -93,7 +123,7 @@ const EDEM_EVA=(()=>{
    out.set(q,i*3);M.set((b[0]-q[0])/eps,(d[0]-q[0])/eps,(e[0]-q[0])/eps,(b[1]-q[1])/eps,(d[1]-q[1])/eps,(e[1]-q[1])/eps,(b[2]-q[2])/eps,(d[2]-q[2])/eps,(e[2]-q[2])/eps);
    N.copy(M).invert().transpose();v.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(N).normalize();norm.set([v.x,v.y,v.z],i*3);
   }
-  g.setAttribute('position',new T3.BufferAttribute(out,3));g.setAttribute('normal',new T3.BufferAttribute(key==='skin'&&age===1?smoothFaceNormals(g,out,norm,meta):norm,3));if(key==='brow'&&age===1){mesh.material.opacity=.57;mesh.material.transparent=true;}g.computeBoundingBox();g.computeBoundingSphere();finishSurface(mesh,key,meta,age);return true;
+  g.setAttribute('position',new T3.BufferAttribute(out,3));g.setAttribute('normal',new T3.BufferAttribute(key==='skin'&&age===1?smoothFaceNormals(g,out,norm,meta):norm,3));if(key==='brow'&&age===1){mesh.material.opacity=.57;mesh.material.transparent=true;}if(key==='skin'&&age===1)subdivideFace(g,meta);g.computeBoundingBox();g.computeBoundingSphere();finishSurface(mesh,key,meta,age);return true;
  }
  return {enabled,refine,sculpt};
 })();
